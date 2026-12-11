@@ -18,9 +18,11 @@ int main()
 
     while (!WindowShouldClose())
     { 
+        sys.Update();
+
         for (auto &mapObject : sys.mapObjects)
         {
-            if (mapObject.IsClicked())
+            if (mapObject.isSelected)
             {
                 temp = mapObject.name;
                 break;

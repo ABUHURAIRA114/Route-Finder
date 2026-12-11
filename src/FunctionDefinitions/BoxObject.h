@@ -1,7 +1,7 @@
 #include "../Classes/Classes.h"
 
 BoxObject::BoxObject(string name, float x, float y, float width, float height, Color c)
-    : name(name), x(x), y(y), width(width), height(height), color(c) {}
+    : name(name), x(x), y(y), width(width), height(height), isSelected(false), color(c) {}
 
 bool BoxObject::IsHovered()
 {
