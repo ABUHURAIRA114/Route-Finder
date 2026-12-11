@@ -9,10 +9,10 @@ int main()
     sys.mapObjects.push_back(MapObject("Object 3", 300, 200, 100, 100, GRAY));
     const Color darkGreen = {20, 160, 133, 255};
 
-    int screenWidth = 800;
-    int screenHeight = 600;
+    int screenWidth = 1600;
+    int screenHeight = 900;
 
-    InitWindow(screenWidth, screenHeight, "My first RAYLIB program!");
+    InitWindow(screenWidth, screenHeight, "Wheels On The Bus");
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
