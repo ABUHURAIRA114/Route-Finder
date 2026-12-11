@@ -2,32 +2,34 @@
 #include "raylib.h"
 #include "Prototypes.h"
 #include <vector>
-#include <string>
 using namespace std;
 
-struct BoxObject
+class BoxObject
 {
-    string name;
     float x, y, width, height;
-    bool isSelected;
+    bool isSelected ;
     Color color;
 
-    BoxObject(string name, float x, float y, float width, float height, Color c);
+    public:
+    BoxObject(float x, float y, float width, float height, Color c);
 
     void Draw();
     bool IsHovered();
-    bool IsClicked();
+
+    friend struct System;  // Declare System as a friend of MapObject
 };
 
-struct MapObject : BoxObject
+class MapObject : BoxObject
 {
-
-    MapObject(string name, float x, float y, float width, float height, Color c);
+public:
+    MapObject(float x, float y, float width, float height, Color c);
     void Update();
+    
+    friend struct System;  // Declare System as a friend of MapObject
 };
 
 struct System
 {
     vector<MapObject> mapObjects;
-    void Start(), Update(), Draw();
+    void Start() , Update() , Draw() ;              
 };
