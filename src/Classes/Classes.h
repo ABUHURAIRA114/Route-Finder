@@ -29,5 +29,6 @@ struct MapObject : BoxObject
 struct System
 {
     vector<MapObject> mapObjects;
-    void Start(), Update(), Draw();
+    MapObject* selected = nullptr;
+    void Start(), Update(), Draw(), MoveObject();
 };

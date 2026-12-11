@@ -5,5 +5,4 @@ MapObject::MapObject(string name, float x, float y, float width, float height, C
 
 void MapObject::Update()
 {
-    isSelected = IsClicked();
 }
