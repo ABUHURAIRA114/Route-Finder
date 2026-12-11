@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../Classes/Buttons.h"
+#include "../Classes/Classes.h"
 
 Button::Button(const std::string& text, float x, float y, float width, float height,
                float paddingX, float paddingY, Color backgroundColor, Color frontColor)
@@ -14,6 +14,11 @@ Button::Button(const std::string& text, float x, float y, float width, float hei
       backgroundColor(backgroundColor),
       frontColor(frontColor)
 {
+}
+
+bool Button::IsClicked() const
+{
+    return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsHovered();
 }
 
 bool Button::IsHovered() const

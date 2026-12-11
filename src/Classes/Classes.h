@@ -1,10 +1,25 @@
 #pragma once
 #include "raylib.h"
-#include "Buttons.h"
 #include "Prototypes.h"
 #include <vector>
 #include <string>
 using namespace std;
+
+struct Button
+{
+    string text;
+    float x, y, width, height;
+    float paddingX, paddingY;
+    Color backgroundColor;
+    Color frontColor;
+
+    Button(const string& text, float x, float y, float width, float height,
+           float paddingX, float paddingY, Color backgroundColor, Color frontColor);
+
+    bool IsClicked() const;
+    bool IsHovered() const;
+    void Draw() const;
+};
 
 struct BoxObject
 {
@@ -27,10 +42,23 @@ struct MapObject : BoxObject
     void Update();
 };
 
+struct System;
+
+class SaveSystem
+{
+public:
+    void SaveScene(System& system);
+    void LoadScene(System& system);
+};
+
 struct System
 {
-    vector<MapObject> mapObjects;
+    vector<MapObject> roads;
+    vector<MapObject> houses;
+    vector<MapObject> busStops;
     vector<Button> buttons;
+    SaveSystem saveSystem;
     MapObject* selected = nullptr;
     void Start(), Update(), Draw(), MoveObject();
+    void AddRoad(), AddHouse(), AddStop(), DeleteSelected();
 };
