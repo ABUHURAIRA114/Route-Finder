@@ -1,5 +1,6 @@
 #pragma once
 #include "raylib.h"
+#include "Buttons.h"
 #include "Prototypes.h"
 #include <vector>
 #include <string>
@@ -29,6 +30,7 @@ struct MapObject : BoxObject
 struct System
 {
     vector<MapObject> mapObjects;
+    vector<Button> buttons;
     MapObject* selected = nullptr;
     void Start(), Update(), Draw(), MoveObject();
 };

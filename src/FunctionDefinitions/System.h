@@ -1,5 +1,17 @@
 #include "../Classes/Classes.h"
 
+void System::Start()
+{
+    mapObjects.emplace_back("Object 1", 100, 100, 50, 50, GRAY);
+    mapObjects.emplace_back("Object 2", 200, 150, 75, 75, RED);
+    mapObjects.emplace_back("Object 3", 300, 200, 100, 100, GRAY);
+
+    const Color darkYellow = {204, 204, 0, 255};
+    buttons.emplace_back("Road", 20, 20, 150, 56, 12, 8, GRAY, RAYWHITE);
+    buttons.emplace_back("House", 185, 20, 150, 56, 12, 8, ORANGE, RAYWHITE);
+    buttons.emplace_back("Bus Stop", 350, 20, 150, 56, 12, 8, darkYellow, RAYWHITE);
+}
+
 void System::Update()
 {
     for (auto& mapObject : mapObjects)
@@ -50,5 +62,10 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
     for (auto& mapObject : mapObjects)
     {
         DrawRectangle(mapObject.x, mapObject.y, mapObject.width, mapObject.height, mapObject.color);
+    }
+
+    for (const auto& button : buttons)
+    {
+        button.Draw();
     }
 }

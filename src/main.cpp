@@ -4,15 +4,13 @@ System sys;
 
 int main()
 { 
-    MapObject obj1("Object 1", 100, 100, 50, 50, GRAY);
-    sys.mapObjects.push_back(MapObject("Object 2", 200, 150, 75, 75, RED));
-    sys.mapObjects.push_back(MapObject("Object 3", 300, 200, 100, 100, GRAY));
     const Color darkGreen = {20, 160, 133, 255};
 
     int screenWidth = 1600;
     int screenHeight = 900;
 
     InitWindow(screenWidth, screenHeight, "Wheels On The Bus");
+    sys.Start();
     SetTargetFPS(60);
 
     while (!WindowShouldClose())
