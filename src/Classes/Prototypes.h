@@ -5,7 +5,7 @@ struct Button;
 struct SaveSystem;
 struct Grid ;
 struct Node ;
-struct pathfinding ;
+struct PathFinding;
 
 const int DESELECT_OBJECT_KEY = KEY_ESCAPE;
 const int MOUSE_SELECTION = 0;

@@ -98,14 +98,14 @@ struct Node
 
 };
 
-struct pathfinding
+struct PathFinding
 {
     Grid* grid;
     vector<Node*> open;
     unordered_set<Node*> closed;
     vector<Node*> path;
 
-    pathfinding(Grid* grid) : grid(grid) {}
+    PathFinding(Grid* grid) : grid(grid) {}
 
     void FindPath(Vector2 startPos, Vector2 targetPos);
     void RetracePath(Node* startNode, Node* endNode);
