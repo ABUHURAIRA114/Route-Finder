@@ -56,9 +56,10 @@ struct System
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
+    MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
     vector<Button> buttons;
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
     void Start(), Update(), Draw(), MoveObject();
-    void AddRoad(), AddHouse(), AddStop(), DeleteSelected();
+    void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle();
 };

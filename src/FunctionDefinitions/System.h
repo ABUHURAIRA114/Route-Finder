@@ -77,32 +77,7 @@ void System::Update()
     else if (buttons.size() > 1 && buttons[1].IsClicked()) AddHouse(); 
     else if (buttons.size() > 2 && buttons[2].IsClicked()) AddStop(); 
 
-    for (auto& road : roads)
-    {
-        if (road.IsClicked())
-        {
-            selected = &road;
-            break;
-        }
-    }
-
-    for (auto& house : houses)
-    {
-        if (house.IsClicked())
-        {
-            selected = &house;
-            break;
-        }
-    }
-    
-    for (auto& stop : busStops)
-    {
-        if (stop.IsClicked())
-        {
-            selected = &stop;
-            break;
-        }
-    }
+    SelectionHandle();
 
     if (IsKeyPressed(KEY_DELETE)) DeleteSelected();
 
@@ -145,5 +120,41 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
     for (const auto& stop : busStops)
         DrawRectangle(stop.x, stop.y, stop.width, stop.height, stop.color);
 
+    DrawRectangle(school.x, school.y, school.width, school.height, school.color);
+
     for (auto& button : buttons) button.Draw();
+}
+
+void System::SelectionHandle()
+{
+    if(!IsMouseButtonPressed(0)) return;
+    
+    for (auto& road : roads)
+    {
+        if (road.IsClicked())
+        {
+            selected = &road;
+            break;
+        }
+    }
+
+    for (auto& house : houses)
+    {
+        if (house.IsClicked())
+        {
+            selected = &house;
+            break;
+        }
+    }
+    
+    for (auto& stop : busStops)
+    {
+        if (stop.IsClicked())
+        {
+            selected = &stop;
+            break;
+        }
+    }
+
+    if (school.IsClicked()) selected = &school;
 }

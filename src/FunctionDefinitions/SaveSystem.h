@@ -19,6 +19,12 @@ void SaveSystem::SaveScene(System& system)
         }
     };
 
+    const MapObject& school = system.school;
+    file << '"' << school.name << "\" "
+         << school.x << ' ' << school.y << ' ' << school.width << ' ' << school.height << ' '
+         << (int)school.color.r << ' ' << (int)school.color.g << ' '
+         << (int)school.color.b << ' ' << (int)school.color.a << '\n';
+
     writeObjects(system.roads);
     writeObjects(system.houses);
     writeObjects(system.busStops);
@@ -48,5 +54,6 @@ void SaveSystem::LoadScene(System& system)
         if (name.rfind("Road ", 0) == 0) system.roads.emplace_back(name, x, y, width, height, color);
         else if (name.rfind("House ", 0) == 0) system.houses.emplace_back(name, x, y, width, height, color);
         else if (name.rfind("Bus Stop ", 0) == 0) system.busStops.emplace_back(name, x, y, width, height, color);
+        else if (name == "School") system.school = MapObject(name, x, y, width, height, color);
     }
 }
