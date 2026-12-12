@@ -4,6 +4,7 @@ struct MapObject;
 struct Button;
 struct SaveSystem;
 
+const int DESELECT_OBJECT_KEY = KEY_ESCAPE;
 const int MOUSE_SELECTION = 0;
 const int MOVE_UP_KEY = KEY_W;
 const int MOVE_LEFT_KEY = KEY_A;

@@ -8,6 +8,7 @@ void System::Start()
     buttons.emplace_back("Road", 20, 20, 150, 56, 12, 8, GRAY, RAYWHITE);
     buttons.emplace_back("House", 185, 20, 150, 56, 12, 8, ORANGE, RAYWHITE);
     buttons.emplace_back("Bus Stop", 350, 20, 150, 56, 12, 8, darkYellow, RAYWHITE);
+    buttons.emplace_back("Quit", GetScreenWidth()-200, 20, 150, 56, 12, 8, RED, RAYWHITE);
 }
 
 void System::AddRoad()
@@ -124,6 +125,12 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
 void System::SelectionHandle()
 {
+    if (IsKeyPressed(DESELECT_OBJECT_KEY)) 
+    {
+        selected = NULL;
+        return;
+    }
+    
     if(!IsMouseButtonPressed(MOUSE_SELECTION)) return;
     
     for (auto& road : roads)

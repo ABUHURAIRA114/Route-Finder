@@ -13,14 +13,14 @@ int main()
     sys.Start();
     SetTargetFPS(60);
 
-    while (!WindowShouldClose())
+    while (!sys.buttons[3].IsClicked())
     { 
         sys.Update(); 
 
         BeginDrawing();
         ClearBackground(darkGreen);
         sys.Draw();
-        const char* selectedName = sys.selected ? sys.selected->name.c_str() : "black";
+        const char* selectedName = sys.selected ? sys.selected->name.c_str() : "NA";
         DrawText(selectedName, 10, 10, 20, RAYWHITE);
         EndDrawing();
     }
