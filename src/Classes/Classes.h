@@ -61,5 +61,5 @@ struct System
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
     void Start(), Update(), Draw(), MoveObject();
-    void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle();
+    void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };

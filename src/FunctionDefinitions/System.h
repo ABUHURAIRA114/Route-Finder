@@ -73,10 +73,7 @@ void System::Update()
     if (controlDown && IsKeyPressed(KEY_X))
         saveSystem.SaveScene(*this);
 
-    if (!buttons.empty() && buttons[0].IsClicked()) AddRoad(); 
-    else if (buttons.size() > 1 && buttons[1].IsClicked()) AddHouse(); 
-    else if (buttons.size() > 2 && buttons[2].IsClicked()) AddStop(); 
-
+    ButtonHandle();
     SelectionHandle();
 
     if (IsKeyPressed(KEY_DELETE)) DeleteSelected();
@@ -131,7 +128,7 @@ void System::SelectionHandle()
     
     for (auto& road : roads)
     {
-        if (road.IsClicked())
+        if (road.IsHovered())
         {
             selected = &road;
             break;
@@ -140,7 +137,7 @@ void System::SelectionHandle()
 
     for (auto& house : houses)
     {
-        if (house.IsClicked())
+        if (house.IsHovered())
         {
             selected = &house;
             break;
@@ -149,12 +146,21 @@ void System::SelectionHandle()
     
     for (auto& stop : busStops)
     {
-        if (stop.IsClicked())
+        if (stop.IsHovered())
         {
             selected = &stop;
             break;
         }
     }
 
-    if (school.IsClicked()) selected = &school;
+    if (school.IsHovered()) selected = &school;
+}
+
+void System::ButtonHandle()
+{
+    if(!IsMouseButtonPressed(0)) return;
+    
+    if (!buttons.empty() && buttons[0].IsHovered()) AddRoad(); 
+    else if (buttons.size() > 1 && buttons[1].IsHovered()) AddHouse(); 
+    else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
 }
