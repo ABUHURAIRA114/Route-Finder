@@ -124,7 +124,7 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
 void System::SelectionHandle()
 {
-    if(!IsMouseButtonPressed(0)) return;
+    if(!IsMouseButtonPressed(MOUSE_SELECTION)) return;
     
     for (auto& road : roads)
     {
@@ -158,7 +158,7 @@ void System::SelectionHandle()
 
 void System::ButtonHandle()
 {
-    if(!IsMouseButtonPressed(0)) return;
+    if(!IsMouseButtonPressed(MOUSE_SELECTION)) return;
     
     if (!buttons.empty() && buttons[0].IsHovered()) AddRoad(); 
     else if (buttons.size() > 1 && buttons[1].IsHovered()) AddHouse(); 

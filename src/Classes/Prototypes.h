@@ -1,8 +1,10 @@
 struct System ;
-class BoxObject; 
-class MapObject;
-class Button;
+struct BoxObject; 
+struct MapObject;
+struct Button;
+struct SaveSystem;
 
+const int MOUSE_SELECTION = 0;
 const int MOVE_UP_KEY = KEY_W;
 const int MOVE_LEFT_KEY = KEY_A;
 const int MOVE_DOWN_KEY = KEY_S;

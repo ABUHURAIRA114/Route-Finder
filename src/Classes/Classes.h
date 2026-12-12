@@ -41,14 +41,10 @@ struct MapObject : BoxObject
     MapObject(string name, float x, float y, float width, float height, Color c);
     void Update();
 };
-
-struct System;
-
-class SaveSystem
+ 
+struct SaveSystem
 {
-public:
-    void SaveScene(System& system);
-    void LoadScene(System& system);
+    void SaveScene(System& system), LoadScene(System& system);
 };
 
 struct System
