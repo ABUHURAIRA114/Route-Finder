@@ -22,14 +22,68 @@ System::~System()
 
 void System::ClearDistanceMatrix()
 {
-    if (distanceMatrix == nullptr) return;
+    if (distanceMatrix != nullptr)
+    {
+        for (int i = 0; i < distanceMatrixSize; i++)
+            delete[] distanceMatrix[i];
 
-    for (int i = 0; i < distanceMatrixSize; i++)
-        delete[] distanceMatrix[i];
+        delete[] distanceMatrix;
+        distanceMatrix = nullptr;
+        distanceMatrixSize = 0;
+    }
 
-    delete[] distanceMatrix;
-    distanceMatrix = nullptr;
-    distanceMatrixSize = 0;
+    ClearRouteStack();
+    routeCostMatrix.clear();
+    bestRoute = RouteResult();
+    routeError.clear();
+}
+
+void System::SetRouteCostFunction(const RouteCostFunction& costFunction)
+{
+    routeCostFunction = costFunction;
+    routeCostMatrix.clear();
+    ClearRouteStack();
+    bestRoute = RouteResult();
+    routeError.clear();
+}
+
+void System::SetStopCoordinates(MapObject& stop,
+                                const RouteCoordinate& coordinates)
+{
+    bool isRouteStop = &stop == &school;
+    for (size_t i = 0; i < busStops.size(); ++i)
+        if (&stop == &busStops[i]) isRouteStop = true;
+    if (!isRouteStop)
+        throw invalid_argument("Coordinates can only be set on the depot or a bus stop.");
+
+    stop.SetGeoCoordinates(coordinates.latitude, coordinates.longitude);
+    ClearDistanceMatrix();
+}
+
+void System::ClearRouteStack()
+{
+    while (!routeStack.empty()) routeStack.pop();
+}
+
+void System::RebuildRouteStack(const vector<MapObject>& stops,
+                               const RouteResult& result)
+{
+    ClearRouteStack();
+    for (size_t i = 0; i < result.stopOrder.size(); ++i)
+        if (result.stopOrder[i] >= stops.size())
+            throw invalid_argument("Route contains a stop index out of range.");
+
+    for (size_t reverse = result.stopOrder.size(); reverse > 0; --reverse)
+    {
+        const size_t sequence = reverse - 1;
+        MapObject stop = stops[result.stopOrder[sequence]];
+        stop.routeTotalCost = result.totalCost;
+        stop.routeLegCost = sequence < result.legCosts.size()
+            ? result.legCosts[sequence] : 0.0;
+        stop.routeSequence = sequence;
+        // Stack is LIFO: reverse pushes make the first travel stop pop first.
+        routeStack.push(stop);
+    }
 }
 
 void System::AddRoad()
@@ -171,8 +225,9 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
     if (distanceMatrix == nullptr)
     {
         DrawRectangle(panelX, panelY, 300, 42, uiBackground);
-        DrawText("Press Find Routes to calculate distances",
-                 panelX + 8, panelY + 12, 16, RAYWHITE);
+        const string message = routeError.empty()
+            ? "Press Find Routes to calculate distances" : routeError;
+        DrawText(message.c_str(), panelX + 8, panelY + 12, 16, RAYWHITE);
         return;
     }
 
@@ -208,48 +263,129 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
                      rowY, 16, RAYWHITE);
         }
     }
+
+    string routeSummary;
+    if (!routeError.empty())
+        routeSummary = routeError;
+    else if (!bestRoute.stopOrder.empty())
+        routeSummary = "Best route cost: " + to_string(bestRoute.totalCost) +
+            " | alternatives: " + to_string(bestRoute.alternatives.size());
+    if (!routeSummary.empty())
+        DrawText(routeSummary.c_str(), panelX + 8,
+                 panelY + panelHeight + 8, 16, RAYWHITE);
 }
 
 void System::FindRoutes()
 {
-    ClearDistanceMatrix();
-    if (grid == nullptr)
-        grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
-    else
-        grid->CreateGrid(*this);
-
-    vector<Vector2> locations;
-    locations.push_back({
-        school.x + school.width / 2.0f,
-        school.y + school.height / 2.0f
-    });
-
-    for (const MapObject& stop : busStops)
+    routeError.clear();
+    vector<MapObject> routeStops;
+    routeStops.push_back(school);
+    routeStops.insert(routeStops.end(), busStops.begin(), busStops.end());
+    vector<string> stopNames;
+    stopNames.reserve(routeStops.size());
+    for (const MapObject& stop : routeStops)
+        stopNames.push_back(stop.name);
+    try
     {
-        locations.push_back({
-            stop.x + stop.width / 2.0f,
-            stop.y + stop.height / 2.0f
-        });
+        ValidateUniqueStopNames(stopNames);
+    }
+    catch (const invalid_argument& error)
+    {
+        routeError = error.what();
+        ClearRouteStack();
+        bestRoute = RouteResult();
+        return;
     }
 
-    distanceMatrixSize = (int)locations.size();
-    distanceMatrix = new int*[distanceMatrixSize];
-    for (int i = 0; i < distanceMatrixSize; i++)
-    {
-        distanceMatrix[i] = new int[distanceMatrixSize];
-        for (int j = 0; j < distanceMatrixSize; j++)
-            distanceMatrix[i][j] = i == j ? 0 : -1;
-    }
+    const bool useGeographicCosts = !routeCostFunction && roads.empty() &&
+        all_of(routeStops.begin(), routeStops.end(),
+            [](const MapObject& stop)
+            {
+                return stop.hasGeoCoordinates;
+            });
 
-    for (int i = 0; i < distanceMatrixSize; i++)
+    if (distanceMatrix == nullptr)
     {
-        for (int j = i + 1; j < distanceMatrixSize; j++)
+        if (!useGeographicCosts)
         {
-            PathFinding pathFinding(grid);
-            int distance = pathFinding.FindPath(locations[i], locations[j]);
-            distanceMatrix[i][j] = distance;
-            distanceMatrix[j][i] = distance;
+            if (grid == nullptr)
+                grid = new Grid(10.0f,
+                    { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
+            else
+                grid->CreateGrid(*this);
         }
+
+        vector<Vector2> locations;
+        for (const MapObject& stop : routeStops)
+        {
+            locations.push_back({
+                stop.x + stop.width / 2.0f,
+                stop.y + stop.height / 2.0f
+            });
+        }
+
+        distanceMatrixSize = (int)locations.size();
+        distanceMatrix = new int*[distanceMatrixSize];
+        for (int i = 0; i < distanceMatrixSize; i++)
+        {
+            distanceMatrix[i] = new int[distanceMatrixSize];
+            for (int j = 0; j < distanceMatrixSize; j++)
+                distanceMatrix[i][j] = i == j ? 0 : -1;
+        }
+
+        // Compute every directed pair; this keeps the matrix correct for
+        // one-way graph costs instead of assuming symmetry.
+        if (!useGeographicCosts)
+        {
+            for (int i = 0; i < distanceMatrixSize; i++)
+            {
+                for (int j = 0; j < distanceMatrixSize; j++)
+                {
+                    if (i == j) continue;
+                    PathFinding pathFinding(grid);
+                    distanceMatrix[i][j] =
+                        pathFinding.FindPath(locations[i], locations[j]);
+                }
+            }
+        }
+    }
+
+    try
+    {
+        if (routeCostMatrix.empty())
+        {
+            if (routeCostFunction)
+                routeCostMatrix =
+                    BuildRouteCostMatrix(distanceMatrixSize, routeCostFunction);
+            else if (useGeographicCosts)
+            {
+                vector<RouteCoordinate> coordinates;
+                coordinates.reserve(routeStops.size());
+                for (const MapObject& stop : routeStops)
+                    coordinates.push_back(
+                        RouteCoordinate(stop.latitude, stop.longitude));
+                routeCostMatrix = BuildHaversineCostMatrix(coordinates);
+            }
+            else
+            {
+                routeCostMatrix.assign(distanceMatrixSize,
+                    vector<double>(distanceMatrixSize,
+                        numeric_limits<double>::infinity()));
+                for (int i = 0; i < distanceMatrixSize; ++i)
+                    for (int j = 0; j < distanceMatrixSize; ++j)
+                        if (distanceMatrix[i][j] >= 0)
+                            routeCostMatrix[i][j] = distanceMatrix[i][j];
+            }
+        }
+        bestRoute = AdaptiveRouteSolver().Solve(
+            routeCostMatrix, routeStartIndex, routeOptions);
+        RebuildRouteStack(routeStops, bestRoute);
+    }
+    catch (const exception& error)
+    {
+        ClearRouteStack();
+        bestRoute = RouteResult();
+        routeError = error.what();
     }
 }
 
