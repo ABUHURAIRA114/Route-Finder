@@ -5,6 +5,8 @@
 #include <string>
 #include <cmath>
 #include <unordered_set>
+#include <limits>
+#include <utility>
 using namespace std;
 
 struct Button
@@ -15,8 +17,7 @@ struct Button
     Color backgroundColor;
     Color frontColor;
 
-    Button(const string& text, float x, float y, float width, float height,
-           float paddingX, float paddingY, Color backgroundColor, Color frontColor);
+    Button(const string&, float, float, float, float, float, float, Color, Color);
 
     bool IsClicked() const;
     bool IsHovered() const;
@@ -30,7 +31,7 @@ struct BoxObject
     bool isSelected;
     Color color;
 
-    BoxObject(string name, float x, float y, float width, float height, Color c);
+    BoxObject(string, float, float, float, float, Color);
 
     void Draw();
     bool IsHovered();
@@ -39,14 +40,52 @@ struct BoxObject
 
 struct MapObject : BoxObject
 {
-
-    MapObject(string name, float x, float y, float width, float height, Color c);
+    MapObject(string, float, float, float, float, Color);
     void Update();
 };
  
 struct SaveSystem
 {
-    void SaveScene(System& system), LoadScene(System& system);
+    void SaveScene(System&), LoadScene(System&);
+};
+
+struct PathStack
+{
+    PathNode* head;
+    int count;
+
+    PathStack() : head(nullptr), count(0) {}
+    ~PathStack() { Clear(); }
+    PathStack(const PathStack&) = delete;
+    PathStack& operator=(const PathStack&) = delete;
+    PathStack(PathStack&& other) noexcept : head(other.head), count(other.count)
+    {
+        other.head = nullptr;
+        other.count = 0;
+    }
+    PathStack& operator=(PathStack&& other) noexcept
+    {
+        if (this != &other)
+        {
+            Clear();
+            head = other.head;
+            count = other.count;
+            other.head = nullptr;
+            other.count = 0;
+        }
+        return *this;
+    }
+
+    void Push(Node*), Clear();
+    Node* Pop();
+};
+
+struct PathNode
+{
+    Node* node;
+    PathNode* next;
+
+    PathNode(Node* node, PathNode* next = nullptr) : node(node), next(next) {}
 };
 
 struct System
@@ -54,11 +93,16 @@ struct System
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
+    vector<PathStack> routes;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
     vector<Button> buttons;
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
-    void Start(), Update(), Draw(), MoveObject();
+    Grid* grid = nullptr;
+    bool routesDirty = true;
+    ~System();
+    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), SortRoutes();
+    void QuickSortRoutes(int low, int high);
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };
 
@@ -72,41 +116,75 @@ struct Grid
     Color color;
 
     Grid(float , Vector2 , System& );
+    ~Grid();
     void Draw() , CreateGrid(System& ) ;
     vector<Node*> NodeNeighbors(Node* ) ;
     Node* NodeFromWorldPosition(Vector2) ;
-
+    Node* ClosestWalkableNode(Vector2);
 };
 
 struct Node
 {
-    int gCost , hCost ;
+    int gCost, hCost;
     int x, y;
     bool isWalkable;
     Color color;
     Vector2 worldPosition;
-    Node* parent ;
-    bool found ;
+    Node* parent;
+    HeapNode* heapEntry;
+    bool found;
 
-    Node() : gCost(0), hCost(0), x(0), y(0), isWalkable(true), color(GREEN), worldPosition({0, 0}), parent(nullptr), found(false) {}
-    Node(bool val , int x , int y , Vector2 worldPosition);
-    void Draw(float nodeRadius);
+    Node() : gCost(0), hCost(0), x(0), y(0), isWalkable(true), color(GREEN), worldPosition({0, 0}), parent(nullptr), heapEntry(nullptr), found(false) {}
+    Node(bool, int, int, Vector2);
+    void Draw(float);
 
-    int FCost() { return gCost + hCost; }
+    int FCost() const { return gCost + hCost; }
+};
 
+struct HeapNode
+{
+    Node* value;
+    HeapNode* parent;
+    HeapNode* left;
+    HeapNode* right;
 
+    HeapNode(Node* value, HeapNode* parent = nullptr)
+        : value(value), parent(parent), left(nullptr), right(nullptr) {}
+};
 
+struct Heap
+{
+    HeapNode* root;
+    int count;
+
+    Heap() : root(nullptr), count(0) {}
+    ~Heap() { Clear(); }
+    Heap(const Heap&) = delete;
+    Heap& operator=(const Heap&) = delete;
+
+    bool IsEmpty() const { return root == nullptr; }
+    void Add(Node*);
+    Node* RemoveFirst();
+    void UpdateItem(Node*);
+    bool Contains(const Node*) const;
+    void Clear();
+
+private:
+    HeapNode* NodeAtIndex(int) const;
+    bool HasHigherPriority(const Node*, const Node*) const;
+    void SwapValues(HeapNode*, HeapNode*);
+    void SortUp(HeapNode*);
+    void SortDown(HeapNode*);
+    void DestroySubtree(HeapNode*);
 };
 
 struct PathFinding
 {
     Grid* grid;
-    vector<Node*> open;
-    unordered_set<Node*> closed;
-    vector<Node*> path;
+    PathStack path;
 
     PathFinding(Grid* grid) : grid(grid) {}
 
-    void FindPath(Vector2 startPos, Vector2 targetPos);
-    void RetracePath(Node* startNode, Node* endNode);
+    void FindPath(Vector2, Vector2);
+    void RetracePath(Node*, Node*);
 };

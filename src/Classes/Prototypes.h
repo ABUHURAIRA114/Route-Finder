@@ -6,6 +6,10 @@ struct SaveSystem;
 struct Grid ;
 struct Node ;
 struct PathFinding;
+struct PathStack;
+struct PathNode;
+struct Heap;
+struct HeapNode;
 
 const int DESELECT_OBJECT_KEY = KEY_ESCAPE;
 const int MOUSE_SELECTION = 0;

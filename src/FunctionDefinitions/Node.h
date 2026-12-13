@@ -7,6 +7,7 @@ Node::Node(bool val , int x , int y , Vector2 worldPosition)
     this->y = y;
     this->worldPosition = worldPosition;
     parent = NULL;
+    heapEntry = nullptr;
     found = false;
     gCost = 0;
     hCost = 0;
@@ -14,5 +15,10 @@ Node::Node(bool val , int x , int y , Vector2 worldPosition)
 
 void Node::Draw(float nodeRadius)
 {
-    DrawCircle(worldPosition.x, worldPosition.y, nodeRadius, color);
+    const Node* current = this;
+    while (current != nullptr)
+    {
+        DrawCircleV(current->worldPosition, nodeRadius, current->color);
+        current = current->parent;
+    }
 }
