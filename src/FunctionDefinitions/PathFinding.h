@@ -1,6 +1,6 @@
 #include "../Classes/Classes.h"
 
-static int GetDist(Node* node1, Node* node2)
+static int GetDist(GridNode* node1, GridNode* node2)
 {
     int xDist = abs(node2->x - node1->x);
     int yDist = abs(node2->y - node1->y);
@@ -12,10 +12,10 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 {
     if (grid == nullptr) return -1;
 
-    Node* startNode = grid->NodeFromWorldPosition(start);
-    Node* endNode = grid->NodeFromWorldPosition(end);
-    if (!startNode->isWalkable) startNode = grid->ClosestWalkableNode(start);
-    if (!endNode->isWalkable) endNode = grid->ClosestWalkableNode(end);
+    GridNode* startNode = grid->GridNodeFromWorldPosition(start);
+    GridNode* endNode = grid->GridNodeFromWorldPosition(end);
+    if (!startNode->isWalkable) startNode = grid->ClosestWalkableGridNode(start);
+    if (!endNode->isWalkable) endNode = grid->ClosestWalkableGridNode(end);
 
     if (startNode == nullptr || endNode == nullptr) return -1;
 
@@ -23,7 +23,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     {
         for (int y = 0; y < grid->gridsizeY; y++)
         {
-            Node* node = &grid->grid[x][y];
+            GridNode* node = &grid->grid[x][y];
             node->gCost = numeric_limits<int>::max();
             node->hCost = 0;
             node->parent = nullptr;
@@ -31,7 +31,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     }
 
     Heap open;
-    unordered_set<Node*> closed;
+    unordered_set<GridNode*> closed;
 
     startNode->gCost = 0;
     startNode->hCost = GetDist(startNode, endNode);
@@ -39,7 +39,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 
     while (!open.IsEmpty())
     {
-        Node* current = open.RemoveFirst();
+        GridNode* current = open.RemoveFirst();
         closed.insert(current);
 
         if (current == endNode)
@@ -47,7 +47,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
             return endNode->gCost;
         }
 
-        for (Node* neighbour : grid->NodeNeighbors(current))
+        for (GridNode* neighbour : grid->GridNodeNeighbors(current))
         {
             if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
                 continue;
