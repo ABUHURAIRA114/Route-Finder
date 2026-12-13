@@ -13,7 +13,7 @@ int main()
     sys.Start();
     SetTargetFPS(60);
 
-    while (!sys.buttons[3].IsClicked())
+    while (!sys.showUI || !sys.buttons[4].IsClicked())
     { 
         sys.Update(); 
 

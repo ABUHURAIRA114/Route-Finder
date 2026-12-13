@@ -8,17 +8,17 @@ static int GetDist(Node* node1, Node* node2)
     return 14 * min(xDist, yDist) + 10 * (max(xDist, yDist) - min(xDist, yDist));
 }
 
-void PathFinding::FindPath(Vector2 start, Vector2 end)
+int PathFinding::FindPath(Vector2 start, Vector2 end)
 {
     path.Clear();
-    if (grid == nullptr) return;
+    if (grid == nullptr) return -1;
 
     Node* startNode = grid->NodeFromWorldPosition(start);
     Node* endNode = grid->NodeFromWorldPosition(end);
     if (!startNode->isWalkable) startNode = grid->ClosestWalkableNode(start);
     if (!endNode->isWalkable) endNode = grid->ClosestWalkableNode(end);
 
-    if (startNode == nullptr || endNode == nullptr) return;
+    if (startNode == nullptr || endNode == nullptr) return -1;
 
     for (int x = 0; x < grid->gridsizeX; x++)
     {
@@ -46,7 +46,7 @@ void PathFinding::FindPath(Vector2 start, Vector2 end)
         if (current == endNode)
         {
             RetracePath(startNode, endNode);
-            return;
+            return endNode->gCost;
         }
 
         for (Node* neighbour : grid->NodeNeighbors(current))
@@ -76,7 +76,10 @@ void PathFinding::FindPath(Vector2 start, Vector2 end)
                     open.Add(neighbour);
             }
         }
+
     }
+
+    return -1;
 }
 
 void PathFinding::RetracePath(Node* start, Node* end)

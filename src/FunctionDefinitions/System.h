@@ -5,18 +5,31 @@ void System::Start()
     saveSystem.LoadScene(*this);
 
     const Color darkYellow = {204, 204, 0, 255};
-    buttons.emplace_back("Road", 20, 20, 150, 56, 12, 8, GRAY, RAYWHITE);
-    buttons.emplace_back("House", 185, 20, 150, 56, 12, 8, ORANGE, RAYWHITE);
-    buttons.emplace_back("Bus Stop", 350, 20, 150, 56, 12, 8, darkYellow, RAYWHITE);
-    buttons.emplace_back("Quit", GetScreenWidth()-200, 20, 150, 56, 12, 8, RED, RAYWHITE);
+    buttons.emplace_back("Road", 20, 16, 100, 36, 5, 4, GRAY, RAYWHITE);
+    buttons.emplace_back("House", 130, 16, 100, 36, 5, 4, ORANGE, RAYWHITE);
+    buttons.emplace_back("Bus Stop", 240, 16, 110, 36, 5, 4, darkYellow, RAYWHITE);
+    buttons.emplace_back("Find Routes", 360, 16, 125, 36, 5, 4, GREEN, RAYWHITE);
+    buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, 5, 4, RED, RAYWHITE);
 
     grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
-    routesDirty = true;
 }
 
 System::~System()
 {
+    ClearDistanceMatrix();
     delete grid;
+}
+
+void System::ClearDistanceMatrix()
+{
+    if (distanceMatrix == nullptr) return;
+
+    for (int i = 0; i < distanceMatrixSize; i++)
+        delete[] distanceMatrix[i];
+
+    delete[] distanceMatrix;
+    distanceMatrix = nullptr;
+    distanceMatrixSize = 0;
 }
 
 void System::AddRoad()
@@ -27,7 +40,7 @@ void System::AddRoad()
                        120.0f + (count / 4) * 100.0f,
                        200.0f, 50.0f, GRAY);
     selected = &roads.back();
-    routesDirty = true;
+    ClearDistanceMatrix();
 }
 
 void System::AddHouse()
@@ -49,7 +62,7 @@ void System::AddStop()
                           200.0f + (count / 6) * 150.0f,
                           70.0f, 120.0f, darkYellow);
     selected = &busStops.back();
-    routesDirty = true;
+    ClearDistanceMatrix();
 }
 
 void System::DeleteSelected()
@@ -64,7 +77,8 @@ void System::DeleteSelected()
     else if (selectedName.rfind("Bus Stop ", 0) == 0) objects = &busStops;
 
     if (!objects) return;
-    if (objects == &roads || objects == &busStops) routesDirty = true;
+    if (objects == &roads || objects == &busStops)
+        ClearDistanceMatrix();
 
     for (auto object = objects->begin(); object != objects->end(); ++object)
     {
@@ -82,6 +96,9 @@ void System::DeleteSelected()
 void System::Update()
 {
     const bool controlDown = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+    if (controlDown && IsKeyPressed(KEY_H))
+        showUI = !showUI;
+
     if (controlDown && IsKeyPressed(KEY_X))
         saveSystem.SaveScene(*this);
 
@@ -91,7 +108,6 @@ void System::Update()
     if (IsKeyPressed(KEY_DELETE)) DeleteSelected();
 
     MoveObject();
-    FindRoutes();
 }
 
 void System::MoveObject()
@@ -128,7 +144,7 @@ void System::MoveObject()
     if (affectsRoutes &&
         (selected->x != oldX || selected->y != oldY ||
          selected->width != oldWidth || selected->height != oldHeight))
-        routesDirty = true;
+        ClearDistanceMatrix();
 }
 
 void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int height, Color color);  
@@ -144,71 +160,97 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
     DrawRectangle(school.x, school.y, school.width, school.height, school.color);
 
-    for (const PathStack& route : routes)
+    if (!showUI) return;
+
+    const Color uiBackground = {80, 80, 80, 255};
+    DrawRectangle(0, 0, GetScreenWidth(), 60, uiBackground);
+    for (auto& button : buttons) button.Draw();
+
+    const int panelX = 12;
+    const int panelY = 66;
+    if (distanceMatrix == nullptr)
     {
-        for (PathNode* pathNode = route.head; pathNode != nullptr; pathNode = pathNode->next)
-            DrawCircleV(pathNode->node->worldPosition, 4.0f, RED);
+        DrawRectangle(panelX, panelY, 300, 42, uiBackground);
+        DrawText("Press Find Routes to calculate distances",
+                 panelX + 8, panelY + 12, 16, RAYWHITE);
+        return;
     }
 
-    for (auto& button : buttons) button.Draw();
+    const int labelWidth = 100;
+    const int cellWidth = 100;
+    const int rowHeight = 24;
+    const int panelWidth = labelWidth + distanceMatrixSize * cellWidth + 16;
+    const int panelHeight = 48 + distanceMatrixSize * rowHeight;
+    DrawRectangle(panelX, panelY, panelWidth, panelHeight, uiBackground);
+    DrawText("Route distance matrix", panelX + 8, panelY + 6, 18, RAYWHITE);
+
+    const int tableX = panelX + 8;
+    const int tableY = panelY + 54;
+    for (int i = 0; i < distanceMatrixSize; i++)
+    {
+        const string& locationName = i == 0 ? school.name : busStops[i - 1].name;
+        const int rowY = tableY + i * rowHeight;
+        DrawText(locationName.c_str(), tableX, rowY, 16, RAYWHITE);
+
+        for (int j = 0; j < distanceMatrixSize; j++)
+        {
+            if (i == 0)
+            {
+                const string& columnName = j == 0 ? school.name : busStops[j - 1].name;
+                DrawText(columnName.c_str(), tableX + labelWidth + j * cellWidth,
+                         tableY - rowHeight, 16, RAYWHITE);
+            }
+
+            const string distance = distanceMatrix[i][j] < 0
+                ? "-"
+                : to_string(distanceMatrix[i][j]);
+            DrawText(distance.c_str(), tableX + labelWidth + j * cellWidth,
+                     rowY, 16, RAYWHITE);
+        }
+    }
 }
 
 void System::FindRoutes()
 {
-    if (!routesDirty) return;
-
-    routes.clear();
+    ClearDistanceMatrix();
     if (grid == nullptr)
         grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
     else
         grid->CreateGrid(*this);
 
-    const Vector2 schoolPosition = {
+    vector<Vector2> locations;
+    locations.push_back({
         school.x + school.width / 2.0f,
         school.y + school.height / 2.0f
-    };
+    });
 
     for (const MapObject& stop : busStops)
     {
-        const Vector2 stopPosition = {
+        locations.push_back({
             stop.x + stop.width / 2.0f,
             stop.y + stop.height / 2.0f
-        };
-        PathFinding pathFinding(grid);
-        pathFinding.FindPath(schoolPosition, stopPosition);
-        routes.push_back(std::move(pathFinding.path));
+        });
     }
 
-    SortRoutes();
-    routesDirty = false;
-}
-
-void System::SortRoutes()
-{
-    if (routes.size() > 1)
-        QuickSortRoutes(0, (int)routes.size() - 1);
-}
-
-void System::QuickSortRoutes(int low, int high)
-{
-    int left = low;
-    int right = high;
-    const int pivot = routes[low + (high - low) / 2].count;
-
-    while (left <= right)
+    distanceMatrixSize = (int)locations.size();
+    distanceMatrix = new int*[distanceMatrixSize];
+    for (int i = 0; i < distanceMatrixSize; i++)
     {
-        while (routes[left].count < pivot) left++;
-        while (routes[right].count > pivot) right--;
-        if (left <= right)
+        distanceMatrix[i] = new int[distanceMatrixSize];
+        for (int j = 0; j < distanceMatrixSize; j++)
+            distanceMatrix[i][j] = i == j ? 0 : -1;
+    }
+
+    for (int i = 0; i < distanceMatrixSize; i++)
+    {
+        for (int j = i + 1; j < distanceMatrixSize; j++)
         {
-            std::swap(routes[left], routes[right]);
-            left++;
-            right--;
+            PathFinding pathFinding(grid);
+            int distance = pathFinding.FindPath(locations[i], locations[j]);
+            distanceMatrix[i][j] = distance;
+            distanceMatrix[j][i] = distance;
         }
     }
-
-    if (low < right) QuickSortRoutes(low, right);
-    if (left < high) QuickSortRoutes(left, high);
 }
 
 void System::SelectionHandle()
@@ -253,9 +295,11 @@ void System::SelectionHandle()
 
 void System::ButtonHandle()
 {
+    if (!showUI) return;
     if(!IsMouseButtonPressed(MOUSE_SELECTION)) return;
     
     if (!buttons.empty() && buttons[0].IsHovered()) AddRoad(); 
     else if (buttons.size() > 1 && buttons[1].IsHovered()) AddHouse(); 
     else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
+    else if (buttons.size() > 3 && buttons[3].IsHovered()) FindRoutes();
 }

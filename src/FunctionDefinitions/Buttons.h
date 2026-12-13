@@ -38,14 +38,13 @@ void Button::Draw() const
         fillColor.b = static_cast<unsigned char>(fillColor.b * 0.75f);
     }
 
-    DrawRectangle(static_cast<int>(x), static_cast<int>(y),
-                  static_cast<int>(width), static_cast<int>(height), fillColor);
+    DrawRectangle((int)x, (int)y, (int)width, (int)height, fillColor);
 
-    const int fontSize = 20;
+    const int fontSize = 16;
     const int textWidth = MeasureText(text.c_str(), fontSize);
     const float contentWidth = width - paddingX * 2.0f;
     const float contentHeight = height - paddingY * 2.0f;
-    const int textX = static_cast<int>(x + paddingX + (contentWidth - textWidth) / 2.0f);
-    const int textY = static_cast<int>(y + paddingY + (contentHeight - fontSize) / 2.0f);
+    const int textX = (int)(x + paddingX + (contentWidth - textWidth) / 2.0f);
+    const int textY = (int)(y + paddingY + (contentHeight - fontSize) / 2.0f);
     DrawText(text.c_str(), textX, textY, fontSize, frontColor);
 }

@@ -56,25 +56,6 @@ struct PathStack
 
     PathStack() : head(nullptr), count(0) {}
     ~PathStack() { Clear(); }
-    PathStack(const PathStack&) = delete;
-    PathStack& operator=(const PathStack&) = delete;
-    PathStack(PathStack&& other) noexcept : head(other.head), count(other.count)
-    {
-        other.head = nullptr;
-        other.count = 0;
-    }
-    PathStack& operator=(PathStack&& other) noexcept
-    {
-        if (this != &other)
-        {
-            Clear();
-            head = other.head;
-            count = other.count;
-            other.head = nullptr;
-            other.count = 0;
-        }
-        return *this;
-    }
 
     void Push(Node*), Clear();
     Node* Pop();
@@ -93,16 +74,16 @@ struct System
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
-    vector<PathStack> routes;
+    int** distanceMatrix = nullptr;
+    int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
     vector<Button> buttons;
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
     Grid* grid = nullptr;
-    bool routesDirty = true;
+    bool showUI = true;
     ~System();
-    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), SortRoutes();
-    void QuickSortRoutes(int low, int high);
+    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };
 
@@ -178,6 +159,6 @@ struct PathFinding
 
     PathFinding(Grid* grid) : grid(grid) {}
 
-    void FindPath(Vector2, Vector2);
+    int FindPath(Vector2, Vector2);
     void RetracePath(Node*, Node*);
 };
