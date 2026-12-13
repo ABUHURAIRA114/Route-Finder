@@ -360,10 +360,10 @@ void System::FollowPath()
             return;
         }
 
-        Node* endNode = grid->NodeFromWorldPosition(end);
+        GridNode* endNode = grid->GridNodeFromWorldPosition(end);
         if (!endNode->isWalkable)
-            endNode = grid->ClosestWalkableNode(end);
-        for (Node* node = endNode; node != nullptr; node = node->parent)
+            endNode = grid->ClosestWalkableGridNode(end);
+        for (GridNode* node = endNode; node != nullptr; node = node->parent)
             followedPath.push_back(node->worldPosition);
 
         current = next;
