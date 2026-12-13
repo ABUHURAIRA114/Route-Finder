@@ -5,6 +5,6 @@
 #include "FunctionDefinitions/SaveSystem.h"
 #include "FunctionDefinitions/Grid.h"
 #include "FunctionDefinitions/Node.h"
-#include "FunctionDefinitions/PathStack.h"
+#include "FunctionDefinitions/PathList.h"
 #include "FunctionDefinitions/Heap.h"
 #include "FunctionDefinitions/PathFinding.h"

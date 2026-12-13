@@ -10,7 +10,6 @@ static int GetDist(Node* node1, Node* node2)
 
 int PathFinding::FindPath(Vector2 start, Vector2 end)
 {
-    path.Clear();
     if (grid == nullptr) return -1;
 
     Node* startNode = grid->NodeFromWorldPosition(start);
@@ -45,7 +44,6 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 
         if (current == endNode)
         {
-            RetracePath(startNode, endNode);
             return endNode->gCost;
         }
 
@@ -80,22 +78,4 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     }
 
     return -1;
-}
-
-void PathFinding::RetracePath(Node* start, Node* end)
-{
-    path.Clear();
-    Node* currentNode = end;
-
-    while (currentNode != start)
-    {
-        if (currentNode == nullptr)
-        {
-            path.Clear();
-            return;
-        }
-        path.Push(currentNode);
-        currentNode = currentNode->parent;
-    }
-    path.Push(start);
 }

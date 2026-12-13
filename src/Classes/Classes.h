@@ -49,24 +49,24 @@ struct SaveSystem
     void SaveScene(System&), LoadScene(System&);
 };
 
-struct PathStack
+struct PathList
 {
     PathNode* head;
     int count;
 
-    PathStack() : head(nullptr), count(0) {}
-    ~PathStack() { Clear(); }
+    PathList() : head(nullptr), count(0) {}
+    ~PathList() { Clear(); }
 
-    void Push(Node*), Clear();
-    Node* Pop();
+    void Push(MapObject*), Clear();
 };
 
 struct PathNode
 {
-    Node* node;
+    MapObject* mapObject;
     PathNode* next;
 
-    PathNode(Node* node, PathNode* next = nullptr) : node(node), next(next) {}
+    PathNode(MapObject* mapObject, PathNode* next = nullptr)
+        : mapObject(mapObject), next(next) {}
 };
 
 struct System
@@ -74,6 +74,8 @@ struct System
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
+    PathList pathList;
+    vector<Vector2> followedPath;
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
@@ -83,7 +85,7 @@ struct System
     Grid* grid = nullptr;
     bool showUI = true;
     ~System();
-    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), ClearDistanceMatrix();
+    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };
 
@@ -155,10 +157,8 @@ struct Heap
 struct PathFinding
 {
     Grid* grid;
-    PathStack path;
 
     PathFinding(Grid* grid) : grid(grid) {}
 
     int FindPath(Vector2, Vector2);
-    void RetracePath(Node*, Node*);
 };

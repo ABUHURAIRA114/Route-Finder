@@ -6,7 +6,7 @@ struct SaveSystem;
 struct Grid ;
 struct Node ;
 struct PathFinding;
-struct PathStack;
+struct PathList;
 struct PathNode;
 struct Heap;
 struct HeapNode;
