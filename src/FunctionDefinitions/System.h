@@ -186,7 +186,7 @@ void System::FindRoutes()
 void System::SortRoutes()
 {
     if (routes.size() > 1)
-        QuickSortRoutes(0, static_cast<int>(routes.size()) - 1);
+        QuickSortRoutes(0, (int)routes.size() - 1);
 }
 
 void System::QuickSortRoutes(int low, int high)

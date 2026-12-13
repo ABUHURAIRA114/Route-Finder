@@ -32,8 +32,7 @@ void Heap::SwapValues(HeapNode* left, HeapNode* right)
 
 void Heap::SortUp(HeapNode* entry)
 {
-    while (entry->parent != nullptr &&
-           HasHigherPriority(entry->value, entry->parent->value))
+    while (entry->parent != nullptr && HasHigherPriority(entry->value, entry->parent->value))
     {
         HeapNode* parent = entry->parent;
         SwapValues(entry, parent);
@@ -48,6 +47,7 @@ void Heap::SortDown(HeapNode* entry)
         HeapNode* bestChild = nullptr;
         if (entry->left != nullptr)
             bestChild = entry->left;
+
         if (entry->right != nullptr &&
             (bestChild == nullptr ||
              HasHigherPriority(entry->right->value, bestChild->value)))
@@ -68,6 +68,7 @@ void Heap::Add(Node* value)
 
     HeapNode* parent = count == 0 ? nullptr : NodeAtIndex((count - 1) / 2);
     HeapNode* entry = new HeapNode(value, parent);
+
     if (parent == nullptr) root = entry;
     else if (count % 2 == 1) parent->left = entry;
     else parent->right = entry;
@@ -128,8 +129,10 @@ void Heap::DestroySubtree(HeapNode* entry)
 
     DestroySubtree(entry->left);
     DestroySubtree(entry->right);
+
     if (entry->value->heapEntry == entry)
         entry->value->heapEntry = nullptr;
+
     delete entry;
 }
 

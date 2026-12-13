@@ -1,12 +1,13 @@
 #include "../Classes/Classes.h"
+
 static int GetDist(Node* node1, Node* node2)
 {
-    int xDist = abs(node2->x-node1->x);
-    int yDist = abs(node2->y-node1->y);
+    int xDist = abs(node2->x - node1->x);
+    int yDist = abs(node2->y - node1->y);
 
-    return 14*min(xDist, yDist) + 10*( max(xDist, yDist)-min(xDist, yDist) );
+    return 14 * min(xDist, yDist) + 10 * (max(xDist, yDist) - min(xDist, yDist));
 }
- 
+
 void PathFinding::FindPath(Vector2 start, Vector2 end)
 {
     path.Clear();
@@ -16,7 +17,7 @@ void PathFinding::FindPath(Vector2 start, Vector2 end)
     Node* endNode = grid->NodeFromWorldPosition(end);
     if (!startNode->isWalkable) startNode = grid->ClosestWalkableNode(start);
     if (!endNode->isWalkable) endNode = grid->ClosestWalkableNode(end);
-    
+
     if (startNode == nullptr || endNode == nullptr) return;
 
     for (int x = 0; x < grid->gridsizeX; x++)
@@ -55,12 +56,13 @@ void PathFinding::FindPath(Vector2 start, Vector2 end)
 
             const int dx = abs(neighbour->x - current->x);
             const int dy = abs(neighbour->y - current->y);
+
             if (dx == 1 && dy == 1 &&
                 (!grid->grid[current->x + (neighbour->x - current->x)][current->y].isWalkable ||
                  !grid->grid[current->x][current->y + (neighbour->y - current->y)].isWalkable))
                 continue;
 
-            const int newMovCost = current->gCost + GetDist(current, neighbour);
+            int newMovCost = current->gCost + GetDist(current, neighbour);
 
             if (newMovCost < neighbour->gCost)
             {
@@ -76,7 +78,6 @@ void PathFinding::FindPath(Vector2 start, Vector2 end)
         }
     }
 }
-
 
 void PathFinding::RetracePath(Node* start, Node* end)
 {

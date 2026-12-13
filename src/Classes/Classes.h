@@ -159,23 +159,16 @@ struct Heap
 
     Heap() : root(nullptr), count(0) {}
     ~Heap() { Clear(); }
-    Heap(const Heap&) = delete;
-    Heap& operator=(const Heap&) = delete;
 
+    bool Contains(const Node*) const, HasHigherPriority(const Node*, const Node*) const;
     bool IsEmpty() const { return root == nullptr; }
-    void Add(Node*);
-    Node* RemoveFirst();
-    void UpdateItem(Node*);
-    bool Contains(const Node*) const;
-    void Clear();
 
-private:
+    Node* RemoveFirst();
     HeapNode* NodeAtIndex(int) const;
-    bool HasHigherPriority(const Node*, const Node*) const;
-    void SwapValues(HeapNode*, HeapNode*);
-    void SortUp(HeapNode*);
-    void SortDown(HeapNode*);
-    void DestroySubtree(HeapNode*);
+
+    void Add(Node*), UpdateItem(Node*),
+    SwapValues(HeapNode*, HeapNode*), SortUp(HeapNode*), SortDown(HeapNode*),
+    Clear(), DestroySubtree(HeapNode*);
 };
 
 struct PathFinding

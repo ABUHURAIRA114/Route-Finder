@@ -8,27 +8,26 @@ void PathStack::Push(Node* val)
 
 Node* PathStack::Pop()
 {
-    if (head==NULL) return NULL; 
-    
-    Node* n = head->node;
-    PathNode* p = head;
+    if (head == nullptr) return nullptr;
+
+    Node* node = head->node;
+    PathNode* oldHead = head;
     head = head->next;
 
-    delete p;
-    p = NULL;
+    delete oldHead;
     count--;
 
-    return n;
+    return node;
 }
 
 void PathStack::Clear()
 {
-    while (head!=NULL)
+    while (head != nullptr)
     {
-        PathNode* n = head->next;
+        PathNode* next = head->next;
         delete head;
-        head = NULL;
-        head = n;
+        head = next;
     }
+
     count = 0;
 }
