@@ -4,13 +4,9 @@
 #include <vector>
 #include <string>
 #include <cmath>
-#include <algorithm>
 #include <unordered_set>
 #include <limits>
 #include <utility>
-#include <stack>
-#include <stdexcept>
-#include "RouteSolver.h"
 using namespace std;
 
 struct Button
@@ -44,15 +40,7 @@ struct BoxObject
 
 struct MapObject : BoxObject
 {
-    double latitude;
-    double longitude;
-    bool hasGeoCoordinates;
-    double routeTotalCost;
-    double routeLegCost;
-    size_t routeSequence;
-
     MapObject(string, float, float, float, float, Color);
-    void SetGeoCoordinates(double, double);
     void Update();
 };
  
@@ -88,14 +76,7 @@ struct System
     vector<MapObject> busStops;
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
-    RouteCostMatrix routeCostMatrix;
-    RouteCostFunction routeCostFunction;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
-    stack<MapObject> routeStack;
-    RouteResult bestRoute;
-    RouteSolveOptions routeOptions;
-    size_t routeStartIndex = 0;
-    string routeError;
     vector<Button> buttons;
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
@@ -103,9 +84,6 @@ struct System
     bool showUI = true;
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), ClearDistanceMatrix();
-    void ClearRouteStack(), RebuildRouteStack(const vector<MapObject>&, const RouteResult&);
-    void SetRouteCostFunction(const RouteCostFunction&);
-    void SetStopCoordinates(MapObject&, const RouteCoordinate&);
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };
 
