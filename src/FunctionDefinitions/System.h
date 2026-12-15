@@ -43,6 +43,10 @@ void System::ClearDistanceMatrix()
 
 void System::AddRoad()
 {
+    if (selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight)
+        ClearHouseAssignments();
+
     int count = roads.size();
     roads.emplace_back("Road " + to_string(count + 1),
                        550.0f + (count % 4) * 240.0f,
@@ -54,6 +58,10 @@ void System::AddRoad()
 
 void System::AddHouse()
 {
+    if (selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight)
+        ClearHouseAssignments();
+
     int count = houses.size();
     houses.emplace_back("House " + to_string(count + 1),
                         550.0f + (count % 6) * 150.0f,
@@ -64,6 +72,10 @@ void System::AddHouse()
 
 void System::AddStop()
 {
+    if (selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight)
+        ClearHouseAssignments();
+
     int count = busStops.size();
     const Color darkYellow = {204, 204, 0, 255};
     busStops.emplace_back("Bus Stop " + to_string(count + 1),
@@ -77,6 +89,9 @@ void System::AddStop()
 void System::DeleteSelected()
 {
     if (!selected) return;
+    if (selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight)
+        ClearHouseAssignments();
 
     string selectedName = selected->name;
     vector<MapObject>* objects = nullptr;
@@ -122,10 +137,10 @@ void System::Update()
 void System::MoveObject()
 {
     if (!selected) return; 
-    const float oldX = selected->x;
-    const float oldY = selected->y;
-    const float oldWidth = selected->width;
-    const float oldHeight = selected->height;
+    oldX = selected->x;
+    oldY = selected->y;
+    oldWidth = selected->width;
+    oldHeight = selected->height;
 
     const float movement = 200.0f * GetFrameTime();
     const float scaling = 100.0f * GetFrameTime();
@@ -154,6 +169,9 @@ void System::MoveObject()
         (selected->x != oldX || selected->y != oldY ||
          selected->width != oldWidth || selected->height != oldHeight))
         ClearDistanceMatrix();
+    if (selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight)
+        ClearHouseAssignments();
 }
 
 void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int height, Color color);  

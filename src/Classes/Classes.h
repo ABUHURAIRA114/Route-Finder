@@ -84,6 +84,7 @@ struct System
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
     Grid* grid = nullptr;
+    float oldX, oldY, oldWidth, oldHeight;
     bool showUI = true;
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
