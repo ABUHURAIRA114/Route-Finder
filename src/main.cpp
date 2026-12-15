@@ -3,7 +3,7 @@
 System sys;
 
 int main()
-{ 
+{
     const Color darkGreen = {20, 160, 133, 255};
 
     int screenWidth = 1600;

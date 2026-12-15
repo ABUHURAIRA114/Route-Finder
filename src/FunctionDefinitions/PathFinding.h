@@ -52,8 +52,8 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
             if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
                 continue;
 
-            const int dx = abs(neighbour->x - current->x);
-            const int dy = abs(neighbour->y - current->y);
+            int dx = abs(neighbour->x - current->x);
+            int dy = abs(neighbour->y - current->y);
 
             if (dx == 1 && dy == 1 &&
                 (!grid->grid[current->x + (neighbour->x - current->x)][current->y].isWalkable ||

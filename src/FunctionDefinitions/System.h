@@ -283,7 +283,7 @@ void System::FollowPath()
         for (int i = 1; i < distanceMatrixSize; i++)
             stopOrder.push_back(i);
 
-        int bestDistance = numeric_limits<int>::max();
+        int bestDistance = 1e9;
         vector<int> bestOrder;
         do
         {
