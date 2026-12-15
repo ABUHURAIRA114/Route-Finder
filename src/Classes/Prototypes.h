@@ -1,14 +1,14 @@
-struct System ;
-struct BoxObject; 
+struct System;
+struct BoxObject;
 struct MapObject;
 struct Button;
 struct SaveSystem;
-struct Grid ;
-struct Node ;
-struct PathFinding;
-struct PathStack;
+struct Grid;
+struct GridNode;
+class PathFinding;
+struct PathList;
 struct PathNode;
-struct Heap;
+class Heap;
 struct HeapNode;
 
 const int DESELECT_OBJECT_KEY = KEY_ESCAPE;

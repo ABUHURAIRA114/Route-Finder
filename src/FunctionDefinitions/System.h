@@ -1,4 +1,5 @@
 #include "../Classes/Classes.h"
+#include <algorithm>
 
 void System::Start()
 {
@@ -22,7 +23,14 @@ System::~System()
 
 void System::ClearDistanceMatrix()
 {
-    if (distanceMatrix == nullptr) return;
+    pathList.Clear();
+    followedPath.clear();
+
+    if (distanceMatrix == nullptr)
+    {
+        distanceMatrixSize = 0;
+        return;
+    }
 
     for (int i = 0; i < distanceMatrixSize; i++)
         delete[] distanceMatrix[i];
@@ -160,6 +168,9 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
     DrawRectangle(school.x, school.y, school.width, school.height, school.color);
 
+    for (Vector2 point : followedPath)
+        DrawCircleV(point, 4.0f, RED);
+
     if (!showUI) return;
 
     const Color uiBackground = {80, 80, 80, 255};
@@ -250,6 +261,113 @@ void System::FindRoutes()
             distanceMatrix[i][j] = distance;
             distanceMatrix[j][i] = distance;
         }
+    }
+
+    FollowPath();
+}
+
+void System::FollowPath()
+{
+    pathList.Clear();
+    followedPath.clear();
+    if (distanceMatrix == nullptr || distanceMatrixSize == 0) return;
+
+    if (distanceMatrixSize == 1)
+    {
+        pathList.Push(&school);
+        pathList.Push(&school);
+    }
+    else
+    {
+        vector<int> stopOrder;
+        for (int i = 1; i < distanceMatrixSize; i++)
+            stopOrder.push_back(i);
+
+        int bestDistance = numeric_limits<int>::max();
+        vector<int> bestOrder;
+        do
+        {
+            int totalDistance = 0;
+            int previous = 0;
+            bool reachable = true;
+
+            for (int stop : stopOrder)
+            {
+                const int distance = distanceMatrix[previous][stop];
+                if (distance < 0 || totalDistance > bestDistance - distance)
+                {
+                    reachable = false;
+                    break;
+                }
+
+                totalDistance += distance;
+                previous = stop;
+            }
+
+            if (reachable)
+            {
+                const int returnDistance = distanceMatrix[previous][0];
+                if (returnDistance < 0 || totalDistance > bestDistance - returnDistance)
+                    reachable = false;
+                else
+                    totalDistance += returnDistance;
+            }
+
+            if (reachable && totalDistance < bestDistance)
+            {
+                bestDistance = totalDistance;
+                bestOrder = stopOrder;
+            }
+        }
+        while (next_permutation(stopOrder.begin(), stopOrder.end()));
+
+        if (bestOrder.empty()) return;
+
+        pathList.Push(&school);
+        for (int i = (int)bestOrder.size() - 1; i >= 0; i--)
+            pathList.Push(&busStops[bestOrder[i] - 1]);
+        pathList.Push(&school);
+    }
+
+    if (pathList.count < 2) return;
+
+    PathNode* pathNode = pathList.head;
+    MapObject* current = pathNode->mapObject;
+    pathNode = pathNode->next;
+    while (pathNode != nullptr)
+    {
+        MapObject* next = pathNode->mapObject;
+        if (current == nullptr || next == nullptr)
+        {
+            followedPath.clear();
+            return;
+        }
+
+        const Vector2 start = {
+            current->x + current->width / 2.0f,
+            current->y + current->height / 2.0f
+        };
+        const Vector2 end = {
+            next->x + next->width / 2.0f,
+            next->y + next->height / 2.0f
+        };
+
+        PathFinding pathFinding(grid);
+        if (pathFinding.FindPath(start, end) < 0)
+        {
+            pathList.Clear();
+            followedPath.clear();
+            return;
+        }
+
+        GridNode* endNode = grid->GridNodeFromWorldPosition(end);
+        if (!endNode->isWalkable)
+            endNode = grid->ClosestWalkableGridNode(end);
+        for (GridNode* node = endNode; node != nullptr; node = node->parent)
+            followedPath.push_back(node->worldPosition);
+
+        current = next;
+        pathNode = pathNode->next;
     }
 }
 

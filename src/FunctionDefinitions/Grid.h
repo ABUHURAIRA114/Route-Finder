@@ -28,9 +28,9 @@ void Grid::CreateGrid(System& sys)
 {
     if (grid == nullptr)
     {
-        grid = new Node*[gridsizeX];
+        grid = new GridNode*[gridsizeX];
         for (int x = 0; x < gridsizeX; x++)
-            grid[x] = new Node[gridsizeY];
+            grid[x] = new GridNode[gridsizeY];
     }
 
     for (int x = 0; x < gridsizeX; x++)
@@ -48,12 +48,37 @@ void Grid::CreateGrid(System& sys)
                     break;
                 }
             }
-            grid[x][y] = Node(walkable, x, y, worldPoint);
+
+            for (const MapObject& house : sys.houses)
+            {
+                if (worldPoint.x >= house.x && worldPoint.x <= house.x + house.width &&
+                    worldPoint.y >= house.y && worldPoint.y <= house.y + house.height)
+                {
+                    walkable = false;
+                    break;
+                }
+            }
+
+            for (const MapObject& busStop : sys.busStops)
+            {
+                if (worldPoint.x >= busStop.x && worldPoint.x <= busStop.x + busStop.width &&
+                    worldPoint.y >= busStop.y && worldPoint.y <= busStop.y + busStop.height)
+                {
+                    walkable = false;
+                    break;
+                }
+            }
+
+            if (worldPoint.x >= sys.school.x && worldPoint.x <= sys.school.x + sys.school.width &&
+                worldPoint.y >= sys.school.y && worldPoint.y <= sys.school.y + sys.school.height)
+                walkable = false;
+
+            grid[x][y] = GridNode(walkable, x, y, worldPoint);
         }
     }
 }
 
-Node* Grid::NodeFromWorldPosition(Vector2 worldPosition)
+GridNode* Grid::GridNodeFromWorldPosition(Vector2 worldPosition)
 {
     float percentX = (worldPosition.x - worldBottomLeft.x) / gridWorldSize.x;
     float percentY = (worldPosition.y - worldBottomLeft.y) / gridWorldSize.y;
@@ -65,16 +90,16 @@ Node* Grid::NodeFromWorldPosition(Vector2 worldPosition)
     return &grid[x][y]; 
 }
 
-Node* Grid::ClosestWalkableNode(Vector2 worldPosition)
+GridNode* Grid::ClosestWalkableGridNode(Vector2 worldPosition)
 {
-    Node* closest = nullptr;
+    GridNode* closest = nullptr;
     float closestDistanceSquared = numeric_limits<float>::max();
 
     for (int x = 0; x < gridsizeX; x++)
     {
         for (int y = 0; y < gridsizeY; y++)
         {
-            Node* node = &grid[x][y];
+            GridNode* node = &grid[x][y];
             if (!node->isWalkable) continue;
 
             const float dx = node->worldPosition.x - worldPosition.x;
@@ -91,9 +116,9 @@ Node* Grid::ClosestWalkableNode(Vector2 worldPosition)
     return closest;
 }
 
-vector<Node*> Grid::NodeNeighbors(Node* node)
+vector<GridNode*> Grid::GridNodeNeighbors(GridNode* node)
 {
-    vector<Node*> neighbors;
+    vector<GridNode*> neighbors;
 
     for (int x = -1; x <= 1; x++)
     {
