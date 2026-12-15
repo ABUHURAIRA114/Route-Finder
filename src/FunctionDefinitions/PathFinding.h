@@ -24,7 +24,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
         for (int y = 0; y < grid->gridsizeY; y++)
         {
             GridNode* node = &grid->grid[x][y];
-            node->gCost = numeric_limits<int>::max();
+            node->gCost = 1e9;
             node->hCost = 0;
             node->parent = nullptr;
         }
