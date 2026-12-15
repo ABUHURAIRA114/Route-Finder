@@ -93,7 +93,7 @@ GridNode* Grid::GridNodeFromWorldPosition(Vector2 worldPosition)
 GridNode* Grid::ClosestWalkableGridNode(Vector2 worldPosition)
 {
     GridNode* closest = nullptr;
-    float closestDistanceSquared = numeric_limits<float>::max();
+    float closestDistanceSquared = 1e9;
 
     for (int x = 0; x < gridsizeX; x++)
     {

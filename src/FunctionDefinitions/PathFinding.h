@@ -24,7 +24,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
         for (int y = 0; y < grid->gridsizeY; y++)
         {
             GridNode* node = &grid->grid[x][y];
-            node->gCost = numeric_limits<int>::max();
+            node->gCost = 1e9;
             node->hCost = 0;
             node->parent = nullptr;
         }
@@ -52,8 +52,8 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
             if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
                 continue;
 
-            const int dx = abs(neighbour->x - current->x);
-            const int dy = abs(neighbour->y - current->y);
+            int dx = abs(neighbour->x - current->x);
+            int dy = abs(neighbour->y - current->y);
 
             if (dx == 1 && dy == 1 &&
                 (!grid->grid[current->x + (neighbour->x - current->x)][current->y].isWalkable ||
