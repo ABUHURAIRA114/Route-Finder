@@ -11,6 +11,7 @@ void System::Start()
     buttons.emplace_back("Bus Stop", 240, 16, 110, 36, 5, 4, darkYellow, RAYWHITE);
     buttons.emplace_back("Find Routes", 360, 16, 125, 36, 5, 4, GREEN, RAYWHITE);
     buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, 5, 4, RED, RAYWHITE);
+    buttons.emplace_back("Assign Houses", 495, 16, 150, 36, 5, 4, PURPLE, RAYWHITE);
 
     grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
 }
@@ -170,7 +171,15 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
     for (Vector2 point : followedPath)
         DrawCircleV(point, 4.0f, RED);
+        for (int i = 0; i < (int)housePaths.size(); i++)
+        for (Vector2 point : housePaths[i])
+            DrawCircleV(point, 3.0f, PURPLE);
 
+    for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
+    {
+        if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
+        DrawText(busStops[houseStopIndex[i]].name.c_str(), houses[i].x + 5, houses[i].y + 5, 14, BLACK);
+    }
     if (!showUI) return;
 
     const Color uiBackground = {80, 80, 80, 255};
@@ -420,4 +429,5 @@ void System::ButtonHandle()
     else if (buttons.size() > 1 && buttons[1].IsHovered()) AddHouse(); 
     else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
     else if (buttons.size() > 3 && buttons[3].IsHovered()) FindRoutes();
+    else if (buttons.size() > 5 && buttons[5].IsHovered()) AssignHouses();
 }

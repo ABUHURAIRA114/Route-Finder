@@ -8,3 +8,4 @@
 #include "FunctionDefinitions/PathList.h"
 #include "FunctionDefinitions/Heap.h"
 #include "FunctionDefinitions/PathFinding.h"
+#include "FunctionDefinitions/HouseAssign.h"

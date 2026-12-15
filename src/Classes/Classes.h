@@ -74,6 +74,9 @@ struct System
     vector<MapObject> busStops;
     PathList pathList;
     vector<Vector2> followedPath;
+
+    vector<vector<Vector2>> housePaths;
+    vector<int> houseStopIndex;
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
@@ -85,7 +88,8 @@ struct System
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
-};
+    void AssignHouses(), ClearHouseAssignments();
+};  
 
 struct Grid
 {
