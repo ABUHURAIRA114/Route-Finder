@@ -16,7 +16,7 @@ HeapNode* Heap::NodeAtIndex(int index) const
     return current;
 }
 
-bool Heap::HasHigherPriority(const GridNode* left, const GridNode* right) const
+bool Heap::HasHigherPriority(const Node* left, const Node* right) const
 {
     if (left->FCost() != right->FCost())
         return left->FCost() < right->FCost();
@@ -62,7 +62,7 @@ void Heap::SortDown(HeapNode* entry)
     }
 }
 
-void Heap::Add(GridNode* value)
+void Heap::Add(Node* value)
 {
     if (value == nullptr || value->heapEntry != nullptr) return;
 
@@ -78,11 +78,11 @@ void Heap::Add(GridNode* value)
     SortUp(entry);
 }
 
-GridNode* Heap::RemoveFirst()
+Node* Heap::RemoveFirst()
 {
     if (root == nullptr) return nullptr;
 
-    GridNode* first = root->value;
+    Node* first = root->value;
     if (count == 1)
     {
         delete root;
@@ -108,7 +108,7 @@ GridNode* Heap::RemoveFirst()
     return first;
 }
 
-void Heap::UpdateItem(GridNode* value)
+void Heap::UpdateItem(Node* value)
 {
     if (!Contains(value)) return;
     HeapNode* entry = value->heapEntry;
@@ -116,7 +116,7 @@ void Heap::UpdateItem(GridNode* value)
     SortDown(entry);
 }
 
-bool Heap::Contains(const GridNode* value) const
+bool Heap::Contains(const Node* value) const
 {
     return value != nullptr &&
            value->heapEntry != nullptr &&

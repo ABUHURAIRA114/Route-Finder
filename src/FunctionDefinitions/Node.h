@@ -1,6 +1,6 @@
 #include "../Classes/Classes.h"
 
-GridNode::GridNode(bool val , int x , int y , Vector2 worldPosition)
+Node::Node(bool val , int x , int y , Vector2 worldPosition)
 {
     isWalkable = val;
     this->x = x;
@@ -13,9 +13,9 @@ GridNode::GridNode(bool val , int x , int y , Vector2 worldPosition)
     hCost = 0;
 }
 
-void GridNode::Draw(float nodeRadius)
+void Node::Draw(float nodeRadius)
 {
-    const GridNode* current = this;
+    const Node* current = this;
     while (current != nullptr)
     {
         DrawCircleV(current->worldPosition, nodeRadius, current->color);

@@ -49,24 +49,24 @@ struct SaveSystem
     void SaveScene(System&), LoadScene(System&);
 };
 
-struct PathList
+struct PathStack
 {
     PathNode* head;
     int count;
 
-    PathList() : head(nullptr), count(0) {}
-    ~PathList() { Clear(); }
+    PathStack() : head(nullptr), count(0) {}
+    ~PathStack() { Clear(); }
 
-    void Push(MapObject*), Clear();
+    void Push(Node*), Clear();
+    Node* Pop();
 };
 
 struct PathNode
 {
-    MapObject* mapObject;
+    Node* node;
     PathNode* next;
 
-    PathNode(MapObject* mapObject, PathNode* next = nullptr)
-        : mapObject(mapObject), next(next) {}
+    PathNode(Node* node, PathNode* next = nullptr) : node(node), next(next) {}
 };
 
 struct System
@@ -74,8 +74,6 @@ struct System
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
-    PathList pathList;
-    vector<Vector2> followedPath;
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
@@ -85,13 +83,13 @@ struct System
     Grid* grid = nullptr;
     bool showUI = true;
     ~System();
-    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
+    void Start(), Update(), Draw(), MoveObject(), FindRoutes(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
 };
 
 struct Grid
 {
-    GridNode** grid;
+    Node** grid;
     Vector2 gridWorldSize;
     Vector2 worldBottomLeft;
     float nodeRadius , nodeDiameter;
@@ -101,24 +99,24 @@ struct Grid
     Grid(float , Vector2 , System& );
     ~Grid();
     void Draw() , CreateGrid(System& ) ;
-    vector<GridNode*> GridNodeNeighbors(GridNode*);
-    GridNode* GridNodeFromWorldPosition(Vector2);
-    GridNode* ClosestWalkableGridNode(Vector2);
+    vector<Node*> NodeNeighbors(Node* ) ;
+    Node* NodeFromWorldPosition(Vector2) ;
+    Node* ClosestWalkableNode(Vector2);
 };
 
-struct GridNode
+struct Node
 {
     int gCost, hCost;
     int x, y;
     bool isWalkable;
     Color color;
     Vector2 worldPosition;
-    GridNode* parent;
+    Node* parent;
     HeapNode* heapEntry;
     bool found;
 
-    GridNode() : gCost(0), hCost(0), x(0), y(0), isWalkable(true), color(GREEN), worldPosition({0, 0}), parent(nullptr), heapEntry(nullptr), found(false) {}
-    GridNode(bool, int, int, Vector2);
+    Node() : gCost(0), hCost(0), x(0), y(0), isWalkable(true), color(GREEN), worldPosition({0, 0}), parent(nullptr), heapEntry(nullptr), found(false) {}
+    Node(bool, int, int, Vector2);
     void Draw(float);
 
     int FCost() const { return gCost + hCost; }
@@ -126,41 +124,41 @@ struct GridNode
 
 struct HeapNode
 {
-    GridNode* value;
+    Node* value;
     HeapNode* parent;
     HeapNode* left;
     HeapNode* right;
 
-    HeapNode(GridNode* value, HeapNode* parent = nullptr)
+    HeapNode(Node* value, HeapNode* parent = nullptr)
         : value(value), parent(parent), left(nullptr), right(nullptr) {}
 };
 
-class Heap
+struct Heap
 {
-public:
     HeapNode* root;
     int count;
 
     Heap() : root(nullptr), count(0) {}
     ~Heap() { Clear(); }
 
-    bool Contains(const GridNode*) const, HasHigherPriority(const GridNode*, const GridNode*) const;
+    bool Contains(const Node*) const, HasHigherPriority(const Node*, const Node*) const;
     bool IsEmpty() const { return root == nullptr; }
 
-    GridNode* RemoveFirst();
+    Node* RemoveFirst();
     HeapNode* NodeAtIndex(int) const;
 
-    void Add(GridNode*), UpdateItem(GridNode*),
+    void Add(Node*), UpdateItem(Node*),
     SwapValues(HeapNode*, HeapNode*), SortUp(HeapNode*), SortDown(HeapNode*),
     Clear(), DestroySubtree(HeapNode*);
 };
 
-class PathFinding
+struct PathFinding
 {
-public:
     Grid* grid;
+    PathStack path;
 
     PathFinding(Grid* grid) : grid(grid) {}
 
     int FindPath(Vector2, Vector2);
+    void RetracePath(Node*, Node*);
 };

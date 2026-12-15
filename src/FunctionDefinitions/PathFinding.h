@@ -1,6 +1,6 @@
 #include "../Classes/Classes.h"
 
-static int GetDist(GridNode* node1, GridNode* node2)
+static int GetDist(Node* node1, Node* node2)
 {
     int xDist = abs(node2->x - node1->x);
     int yDist = abs(node2->y - node1->y);
@@ -10,12 +10,13 @@ static int GetDist(GridNode* node1, GridNode* node2)
 
 int PathFinding::FindPath(Vector2 start, Vector2 end)
 {
+    path.Clear();
     if (grid == nullptr) return -1;
 
-    GridNode* startNode = grid->GridNodeFromWorldPosition(start);
-    GridNode* endNode = grid->GridNodeFromWorldPosition(end);
-    if (!startNode->isWalkable) startNode = grid->ClosestWalkableGridNode(start);
-    if (!endNode->isWalkable) endNode = grid->ClosestWalkableGridNode(end);
+    Node* startNode = grid->NodeFromWorldPosition(start);
+    Node* endNode = grid->NodeFromWorldPosition(end);
+    if (!startNode->isWalkable) startNode = grid->ClosestWalkableNode(start);
+    if (!endNode->isWalkable) endNode = grid->ClosestWalkableNode(end);
 
     if (startNode == nullptr || endNode == nullptr) return -1;
 
@@ -23,7 +24,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     {
         for (int y = 0; y < grid->gridsizeY; y++)
         {
-            GridNode* node = &grid->grid[x][y];
+            Node* node = &grid->grid[x][y];
             node->gCost = numeric_limits<int>::max();
             node->hCost = 0;
             node->parent = nullptr;
@@ -31,7 +32,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     }
 
     Heap open;
-    unordered_set<GridNode*> closed;
+    unordered_set<Node*> closed;
 
     startNode->gCost = 0;
     startNode->hCost = GetDist(startNode, endNode);
@@ -39,15 +40,16 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 
     while (!open.IsEmpty())
     {
-        GridNode* current = open.RemoveFirst();
+        Node* current = open.RemoveFirst();
         closed.insert(current);
 
         if (current == endNode)
         {
+            RetracePath(startNode, endNode);
             return endNode->gCost;
         }
 
-        for (GridNode* neighbour : grid->GridNodeNeighbors(current))
+        for (Node* neighbour : grid->NodeNeighbors(current))
         {
             if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
                 continue;
@@ -78,4 +80,22 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
     }
 
     return -1;
+}
+
+void PathFinding::RetracePath(Node* start, Node* end)
+{
+    path.Clear();
+    Node* currentNode = end;
+
+    while (currentNode != start)
+    {
+        if (currentNode == nullptr)
+        {
+            path.Clear();
+            return;
+        }
+        path.Push(currentNode);
+        currentNode = currentNode->parent;
+    }
+    path.Push(start);
 }
