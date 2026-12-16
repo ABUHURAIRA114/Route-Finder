@@ -19,7 +19,7 @@ void SaveSystem::SaveScene(System& system)
         }
     };
 
-    const MapObject& school = system.school;
+    MapObject& school = system.school;
     file << '"' << school.name << "\" "
          << school.x << ' ' << school.y << ' ' << school.width << ' ' << school.height << ' '
          << (int)school.color.r << ' ' << (int)school.color.g << ' '
