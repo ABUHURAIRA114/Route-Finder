@@ -11,7 +11,7 @@ void System::Start()
     buttons.emplace_back("Bus Stop", 240, 16, 110, 36, 5, 4, darkYellow, RAYWHITE);
     buttons.emplace_back("Find Routes", 360, 16, 125, 36, 5, 4, GREEN, RAYWHITE);
     buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, 5, 4, RED, RAYWHITE);
-    buttons.emplace_back("Assign Houses", 495, 16, 150, 36, 5, 4, PURPLE, RAYWHITE);
+    buttons.emplace_back("Assign Houses", 495, 16, 150, 36, 5, 4, DARKPURPLE, RAYWHITE);
 
     grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
 }
@@ -122,6 +122,8 @@ void System::Update()
     const bool controlDown = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
     if (controlDown && IsKeyPressed(KEY_H))
         showUI = !showUI;
+    if (controlDown && IsKeyPressed(KEY_J))
+        showGraph = !showGraph;
 
     if (controlDown && IsKeyPressed(KEY_X))
         saveSystem.SaveScene(*this);
@@ -189,15 +191,22 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
     for (Vector2 point : followedPath)
         DrawCircleV(point, 4.0f, RED);
-        for (int i = 0; i < (int)housePaths.size(); i++)
-        for (Vector2 point : housePaths[i])
-            DrawCircleV(point, 3.0f, PURPLE);
 
-    for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
+    if (showGraph)
     {
-        if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
-        DrawText(busStops[houseStopIndex[i]].name.c_str(), houses[i].x + 5, houses[i].y + 5, 14, BLACK);
+        for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
+        {
+            if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
+
+            const MapObject& house = houses[i];
+            const MapObject& stop = busStops[houseStopIndex[i]];
+            DrawLineEx(
+                {stop.x + stop.width / 2.0f, stop.y + stop.height / 2.0f},
+                {house.x + house.width / 2.0f, house.y + house.height / 2.0f},
+                4.0f, DARKPURPLE);
+        }
     }
+    
     if (!showUI) return;
 
     const Color uiBackground = {80, 80, 80, 255};
@@ -448,4 +457,63 @@ void System::ButtonHandle()
     else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
     else if (buttons.size() > 3 && buttons[3].IsHovered()) FindRoutes();
     else if (buttons.size() > 5 && buttons[5].IsHovered()) AssignHouses();
+}
+
+
+void System::ClearHouseAssignments()
+{
+    housePaths.clear();
+    houseStopIndex.clear();
+}
+
+void System::AssignHouses()
+{
+    ClearHouseAssignments();
+    if (houses.empty() || busStops.empty()) return;
+
+    if (grid == nullptr)
+        grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
+    else
+        grid->CreateGrid(*this);
+
+    for (int i = 0; i < (int)houses.size(); i++)
+    {
+        const Vector2 houseCenter = {
+            houses[i].x + houses[i].width / 2.0f,
+            houses[i].y + houses[i].height / 2.0f
+        };
+
+        int bestDistance = -1;
+        int bestStop = -1;
+        vector<Vector2> bestPath;
+
+        for (int j = 0; j < (int)busStops.size(); j++)
+        {
+            const Vector2 stopCenter = {
+                busStops[j].x + busStops[j].width / 2.0f,
+                busStops[j].y + busStops[j].height / 2.0f
+            };
+
+            PathFinding pathFinding(grid);
+            int distance = pathFinding.FindPath(houseCenter, stopCenter);
+            if (distance < 0) continue;
+
+            if (bestStop == -1 || distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestStop = j;
+
+                // copy the path now, the next FindPath call will overwrite the parents
+                bestPath.clear();
+                GridNode* endNode = grid->GridNodeFromWorldPosition(stopCenter);
+                if (!endNode->isWalkable)
+                    endNode = grid->ClosestWalkableGridNode(stopCenter);
+                for (GridNode* node = endNode; node != nullptr; node = node->parent)
+                    bestPath.push_back(node->worldPosition);
+            }
+        }
+
+        houseStopIndex.push_back(bestStop);   // -1 means no reachable stop
+        housePaths.push_back(bestPath);
+    }
 }

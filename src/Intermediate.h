@@ -7,5 +7,4 @@
 #include "FunctionDefinitions/GridNode.h"
 #include "FunctionDefinitions/PathList.h"
 #include "FunctionDefinitions/Heap.h"
-#include "FunctionDefinitions/PathFinding.h"
-#include "FunctionDefinitions/HouseAssign.h"
+#include "FunctionDefinitions/PathFinding.h" 

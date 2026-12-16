@@ -86,6 +86,7 @@ struct System
     Grid* grid = nullptr;
     float oldX, oldY, oldWidth, oldHeight;
     bool showUI = true;
+    bool showGraph = true;
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
