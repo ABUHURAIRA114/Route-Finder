@@ -7,21 +7,6 @@
 #include <unordered_set> 
 using namespace std;
 
-struct Button
-{
-    string text;
-    float x, y, width, height;
-    float paddingX, paddingY;
-    Color backgroundColor;
-    Color frontColor;
-
-    Button(const string&, float, float, float, float, float, float, Color, Color);
-
-    bool IsClicked() const;
-    bool IsHovered() const;
-    void Draw() const;
-};
-
 struct BoxObject
 {
     string name;
@@ -36,10 +21,20 @@ struct BoxObject
     bool IsClicked();
 };
 
+struct Button : BoxObject
+{
+    string text;
+
+    Button(const string&, float, float, float, float, Color);
+
+    bool IsClicked() const;
+    bool IsHovered() const;
+    void Draw() const;
+};
+
 struct MapObject : BoxObject
 {
-    MapObject(string, float, float, float, float, Color);
-    void Update();
+    MapObject(string, float, float, float, float, Color); 
 };
  
 struct SaveSystem
@@ -63,8 +58,7 @@ struct PathNode
     MapObject* mapObject;
     PathNode* next;
 
-    PathNode(MapObject* mapObject, PathNode* next = nullptr)
-        : mapObject(mapObject), next(next) {}
+    PathNode(MapObject* mapObject, PathNode* next = nullptr) : mapObject(mapObject), next(next) {}
 };
 
 struct UndoNode
@@ -103,6 +97,7 @@ struct System
     vector<MapObject> busStops;
     PathList pathList;
     vector<Vector2> followedPath;
+    vector<pair<string, int>> busStopHouseCounts;
 
     vector<vector<Vector2>> housePaths;
     vector<int> houseStopIndex;
@@ -115,10 +110,12 @@ struct System
     Grid* grid = nullptr;
     float oldX, oldY, oldWidth, oldHeight;
     bool showUI = true;
+    bool showGraph = true;
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
     void AssignHouses(), ClearHouseAssignments();
+    void QuickSortBusStopHouseCounts(int, int);
 };  
 
 struct Grid

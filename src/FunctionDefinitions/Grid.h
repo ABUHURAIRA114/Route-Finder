@@ -49,7 +49,7 @@ void Grid::CreateGrid(System& sys)
                 }
             }
 
-            for (const MapObject& house : sys.houses)
+            for (MapObject& house : sys.houses)
             {
                 if (worldPoint.x >= house.x && worldPoint.x <= house.x + house.width &&
                     worldPoint.y >= house.y && worldPoint.y <= house.y + house.height)
@@ -59,7 +59,7 @@ void Grid::CreateGrid(System& sys)
                 }
             }
 
-            for (const MapObject& busStop : sys.busStops)
+            for (MapObject& busStop : sys.busStops)
             {
                 if (worldPoint.x >= busStop.x && worldPoint.x <= busStop.x + busStop.width &&
                     worldPoint.y >= busStop.y && worldPoint.y <= busStop.y + busStop.height)
@@ -102,9 +102,9 @@ GridNode* Grid::ClosestWalkableGridNode(Vector2 worldPosition)
             GridNode* node = &grid[x][y];
             if (!node->isWalkable) continue;
 
-            const float dx = node->worldPosition.x - worldPosition.x;
-            const float dy = node->worldPosition.y - worldPosition.y;
-            const float distanceSquared = dx * dx + dy * dy;
+            float dx = node->worldPosition.x - worldPosition.x;
+            float dy = node->worldPosition.y - worldPosition.y;
+            float distanceSquared = dx * dx + dy * dy;
             if (distanceSquared < closestDistanceSquared)
             {
                 closest = node;

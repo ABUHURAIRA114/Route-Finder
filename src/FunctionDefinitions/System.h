@@ -5,13 +5,13 @@ void System::Start()
 {
     saveSystem.LoadScene(*this);
 
-    const Color darkYellow = {204, 204, 0, 255};
-    buttons.emplace_back("Road", 20, 16, 100, 36, 5, 4, GRAY, RAYWHITE);
-    buttons.emplace_back("House", 130, 16, 100, 36, 5, 4, ORANGE, RAYWHITE);
-    buttons.emplace_back("Bus Stop", 240, 16, 110, 36, 5, 4, darkYellow, RAYWHITE);
-    buttons.emplace_back("Find Routes", 360, 16, 125, 36, 5, 4, GREEN, RAYWHITE);
-    buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, 5, 4, RED, RAYWHITE);
-    buttons.emplace_back("Assign Houses", 495, 16, 150, 36, 5, 4, PURPLE, RAYWHITE);
+    Color darkYellow = {204, 204, 0, 255};
+    buttons.emplace_back("Road", 20, 16, 100, 36, GRAY);
+    buttons.emplace_back("House", 130, 16, 100, 36, ORANGE);
+    buttons.emplace_back("Bus Stop", 240, 16, 110, 36, darkYellow);
+    buttons.emplace_back("Find Routes", 360, 16, 125, 36, GREEN);
+    buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, RED);
+    buttons.emplace_back("Assign Houses", 495, 16, 150, 36, DARKPURPLE);
 
     grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
 }
@@ -77,7 +77,7 @@ void System::AddStop()
         ClearHouseAssignments();
 
     int count = busStops.size();
-    const Color darkYellow = {204, 204, 0, 255};
+    Color darkYellow = {204, 204, 0, 255};
     busStops.emplace_back("Bus Stop " + to_string(count + 1),
                           550.0f + (count % 6) * 150.0f,
                           200.0f + (count / 6) * 150.0f,
@@ -119,9 +119,11 @@ void System::DeleteSelected()
 
 void System::Update()
 {
-    const bool controlDown = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+    bool controlDown = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
     if (controlDown && IsKeyPressed(KEY_H))
         showUI = !showUI;
+    if (controlDown && IsKeyPressed(KEY_J))
+        showGraph = !showGraph;
 
     if (controlDown && IsKeyPressed(KEY_X))
         saveSystem.SaveScene(*this);
@@ -142,8 +144,8 @@ void System::MoveObject()
     oldWidth = selected->width;
     oldHeight = selected->height;
 
-    const float movement = 200.0f * GetFrameTime();
-    const float scaling = 100.0f * GetFrameTime();
+    float movement = 200.0f * GetFrameTime();
+    float scaling = 100.0f * GetFrameTime();
     if (IsKeyDown(MOVE_UP_KEY)) selected->y -= movement;
     if (IsKeyDown(MOVE_LEFT_KEY)) selected->x -= movement;
     if (IsKeyDown(MOVE_DOWN_KEY)) selected->y += movement;
@@ -162,7 +164,7 @@ void System::MoveObject()
         if (selected->width < 5.0f) selected->width = 5.0f;
     }
 
-    const bool affectsRoutes = selected == &school ||
+    bool affectsRoutes = selected == &school ||
         selected->name.rfind("Road ", 0) == 0 ||
         selected->name.rfind("Bus Stop ", 0) == 0;
     if (affectsRoutes &&
@@ -176,75 +178,90 @@ void System::MoveObject()
 
 void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int height, Color color);  
 {
-    for (const auto& road : roads)
-        DrawRectangle(road.x, road.y, road.width, road.height, road.color);
+    for (auto& road : roads) DrawRectangle(road.x, road.y, road.width, road.height, road.color);
 
-    for (const auto& house : houses)
-        DrawRectangle(house.x, house.y, house.width, house.height, house.color);
+    for (auto& house : houses) DrawRectangle(house.x, house.y, house.width, house.height, house.color);
 
-    for (const auto& stop : busStops)
-        DrawRectangle(stop.x, stop.y, stop.width, stop.height, stop.color);
+    for (auto& stop : busStops) DrawRectangle(stop.x, stop.y, stop.width, stop.height, stop.color);
 
     DrawRectangle(school.x, school.y, school.width, school.height, school.color);
 
-    for (Vector2 point : followedPath)
-        DrawCircleV(point, 4.0f, RED);
-        for (int i = 0; i < (int)housePaths.size(); i++)
-        for (Vector2 point : housePaths[i])
-            DrawCircleV(point, 3.0f, PURPLE);
+    for (Vector2 point : followedPath) DrawCircleV(point, 4.0f, RED);
 
-    for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
+    if (showGraph)
     {
-        if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
-        DrawText(busStops[houseStopIndex[i]].name.c_str(), houses[i].x + 5, houses[i].y + 5, 14, BLACK);
+        for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
+        {
+            if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
+
+            MapObject& house = houses[i];
+            MapObject& stop = busStops[houseStopIndex[i]];
+            DrawLineEx(
+                {stop.x + stop.width / 2.0f, stop.y + stop.height / 2.0f},
+                {house.x + house.width / 2.0f, house.y + house.height / 2.0f},
+                4.0f, DARKPURPLE);
+        }
     }
+    
     if (!showUI) return;
 
-    const Color uiBackground = {80, 80, 80, 255};
+    Color uiBackground = {80, 80, 80, 255};
     DrawRectangle(0, 0, GetScreenWidth(), 60, uiBackground);
     for (auto& button : buttons) button.Draw();
 
-    const int panelX = 12;
-    const int panelY = 66;
+    int panelX = 12;
+    int panelY = 66;
     if (distanceMatrix == nullptr)
     {
         DrawRectangle(panelX, panelY, 300, 42, uiBackground);
-        DrawText("Press Find Routes to calculate distances",
-                 panelX + 8, panelY + 12, 16, RAYWHITE);
-        return;
+        DrawText("Press Find Routes to calculate distances", panelX + 8, panelY + 12, 16, RAYWHITE);
+    }
+    else
+    {
+        int labelWidth = 100;
+        int cellWidth = 100;
+        int rowHeight = 24;
+        int panelWidth = labelWidth + distanceMatrixSize * cellWidth + 16;
+        int panelHeight = 48 + distanceMatrixSize * rowHeight;
+        DrawRectangle(panelX, panelY, panelWidth, panelHeight, uiBackground);
+        DrawText("Route distance matrix", panelX + 8, panelY + 6, 18, RAYWHITE);
+
+        int tableX = panelX + 8;
+        int tableY = panelY + 54;
+        for (int i = 0; i < distanceMatrixSize; i++)
+        {
+            string& locationName = i == 0 ? school.name : busStops[i - 1].name;
+            int rowY = tableY + i * rowHeight;
+            DrawText(locationName.c_str(), tableX, rowY, 16, RAYWHITE);
+
+            for (int j = 0; j < distanceMatrixSize; j++)
+            {
+                if (i == 0)
+                {
+                    string& columnName = j == 0 ? school.name : busStops[j - 1].name;
+                    DrawText(columnName.c_str(), tableX + labelWidth + j * cellWidth,
+                             tableY - rowHeight, 16, RAYWHITE);
+                }
+
+                string distance = distanceMatrix[i][j] < 0
+                    ? "-" : to_string(distanceMatrix[i][j]);
+                DrawText(distance.c_str(), tableX + labelWidth + j * cellWidth, rowY, 16, RAYWHITE);
+            }
+        }
     }
 
-    const int labelWidth = 100;
-    const int cellWidth = 100;
-    const int rowHeight = 24;
-    const int panelWidth = labelWidth + distanceMatrixSize * cellWidth + 16;
-    const int panelHeight = 48 + distanceMatrixSize * rowHeight;
-    DrawRectangle(panelX, panelY, panelWidth, panelHeight, uiBackground);
-    DrawText("Route distance matrix", panelX + 8, panelY + 6, 18, RAYWHITE);
-
-    const int tableX = panelX + 8;
-    const int tableY = panelY + 54;
-    for (int i = 0; i < distanceMatrixSize; i++)
+    int countPanelWidth = 230;
+    int countRowHeight = 22;
+    int countPanelHeight = 34 + (int)busStopHouseCounts.size() * countRowHeight;
+    int countPanelX = max(8, GetScreenWidth() - countPanelWidth - 12);
+    int countPanelY = max(66, GetScreenHeight() - countPanelHeight - 12);
+    DrawRectangle(countPanelX, countPanelY, countPanelWidth, countPanelHeight, uiBackground);
+    DrawText("Houses per bus stop", countPanelX + 8, countPanelY + 6, 18, RAYWHITE);
+    for (int i = 0; i < (int)busStopHouseCounts.size(); i++)
     {
-        const string& locationName = i == 0 ? school.name : busStops[i - 1].name;
-        const int rowY = tableY + i * rowHeight;
-        DrawText(locationName.c_str(), tableX, rowY, 16, RAYWHITE);
-
-        for (int j = 0; j < distanceMatrixSize; j++)
-        {
-            if (i == 0)
-            {
-                const string& columnName = j == 0 ? school.name : busStops[j - 1].name;
-                DrawText(columnName.c_str(), tableX + labelWidth + j * cellWidth,
-                         tableY - rowHeight, 16, RAYWHITE);
-            }
-
-            const string distance = distanceMatrix[i][j] < 0
-                ? "-"
-                : to_string(distanceMatrix[i][j]);
-            DrawText(distance.c_str(), tableX + labelWidth + j * cellWidth,
-                     rowY, 16, RAYWHITE);
-        }
+        string label = busStopHouseCounts[i].first + ": " +
+            to_string(busStopHouseCounts[i].second);
+        DrawText(label.c_str(), countPanelX + 8, countPanelY + 30 + i * countRowHeight, 16, RAYWHITE);
     }
 }
 
@@ -262,7 +279,7 @@ void System::FindRoutes()
         school.y + school.height / 2.0f
     });
 
-    for (const MapObject& stop : busStops)
+    for (MapObject& stop : busStops)
     {
         locations.push_back({
             stop.x + stop.width / 2.0f,
@@ -320,7 +337,7 @@ void System::FollowPath()
 
             for (int stop : stopOrder)
             {
-                const int distance = distanceMatrix[previous][stop];
+                int distance = distanceMatrix[previous][stop];
                 if (distance < 0 || totalDistance > bestDistance - distance)
                 {
                     reachable = false;
@@ -333,7 +350,7 @@ void System::FollowPath()
 
             if (reachable)
             {
-                const int returnDistance = distanceMatrix[previous][0];
+                int returnDistance = distanceMatrix[previous][0];
                 if (returnDistance < 0 || totalDistance > bestDistance - returnDistance)
                     reachable = false;
                 else
@@ -370,11 +387,11 @@ void System::FollowPath()
             return;
         }
 
-        const Vector2 start = {
+        Vector2 start = {
             current->x + current->width / 2.0f,
             current->y + current->height / 2.0f
         };
-        const Vector2 end = {
+        Vector2 end = {
             next->x + next->width / 2.0f,
             next->y + next->height / 2.0f
         };
@@ -448,4 +465,97 @@ void System::ButtonHandle()
     else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
     else if (buttons.size() > 3 && buttons[3].IsHovered()) FindRoutes();
     else if (buttons.size() > 5 && buttons[5].IsHovered()) AssignHouses();
+}
+
+
+void System::ClearHouseAssignments()
+{
+    housePaths.clear();
+    houseStopIndex.clear();
+    busStopHouseCounts.clear();
+}
+
+void System::AssignHouses()
+{
+    ClearHouseAssignments();
+    if (busStops.empty()) return;
+
+    for (MapObject& stop : busStops)
+        busStopHouseCounts.emplace_back(stop.name, 0);
+
+    if (houses.empty()) return;
+
+    if (grid == nullptr)
+        grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
+    else
+        grid->CreateGrid(*this);
+
+    for (int i = 0; i < (int)houses.size(); i++)
+    {
+        Vector2 houseCenter = {
+            houses[i].x + houses[i].width / 2.0f,
+            houses[i].y + houses[i].height / 2.0f
+        };
+
+        int bestDistance = -1;
+        int bestStop = -1;
+        vector<Vector2> bestPath;
+
+        for (int j = 0; j < (int)busStops.size(); j++)
+        {
+            Vector2 stopCenter = {
+                busStops[j].x + busStops[j].width / 2.0f,
+                busStops[j].y + busStops[j].height / 2.0f
+            };
+
+            PathFinding pathFinding(grid);
+            int distance = pathFinding.FindPath(houseCenter, stopCenter);
+            if (distance < 0) continue;
+
+            if (bestStop == -1 || distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestStop = j;
+
+                // copy the path now, the next FindPath call will overwrite the parents
+                bestPath.clear();
+                GridNode* endNode = grid->GridNodeFromWorldPosition(stopCenter);
+                if (!endNode->isWalkable)
+                    endNode = grid->ClosestWalkableGridNode(stopCenter);
+                for (GridNode* node = endNode; node != nullptr; node = node->parent)
+                    bestPath.push_back(node->worldPosition);
+            }
+        }
+
+        houseStopIndex.push_back(bestStop);   // -1 means no reachable stop
+        housePaths.push_back(bestPath);
+        if (bestStop >= 0)
+            busStopHouseCounts[bestStop].second++;
+    }
+
+    if (busStopHouseCounts.size() > 1)
+        QuickSortBusStopHouseCounts(0, (int)busStopHouseCounts.size() - 1);
+}
+
+void System::QuickSortBusStopHouseCounts(int low, int high)
+{
+    int left = low;
+    int right = high;
+    int pivot = busStopHouseCounts[low + (high - low) / 2].second;
+
+    while (left <= right)
+    {
+        while (busStopHouseCounts[left].second > pivot) left++;
+        while (busStopHouseCounts[right].second < pivot) right--;
+
+        if (left <= right)
+        {
+            swap(busStopHouseCounts[left], busStopHouseCounts[right]);
+            left++;
+            right--;
+        }
+    }
+
+    if (low < right) QuickSortBusStopHouseCounts(low, right);
+    if (left < high) QuickSortBusStopHouseCounts(left, high);
 }
