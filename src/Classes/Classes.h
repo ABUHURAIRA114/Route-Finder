@@ -34,8 +34,7 @@ struct Button : BoxObject
 
 struct MapObject : BoxObject
 {
-    MapObject(string, float, float, float, float, Color);
-    void Update();
+    MapObject(string, float, float, float, float, Color); 
 };
  
 struct SaveSystem
@@ -59,8 +58,7 @@ struct PathNode
     MapObject* mapObject;
     PathNode* next;
 
-    PathNode(MapObject* mapObject, PathNode* next = nullptr)
-        : mapObject(mapObject), next(next) {}
+    PathNode(MapObject* mapObject, PathNode* next = nullptr) : mapObject(mapObject), next(next) {}
 };
 
 struct System
