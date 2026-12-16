@@ -67,8 +67,37 @@ struct PathNode
         : mapObject(mapObject), next(next) {}
 };
 
+struct UndoNode
+{
+    int action;
+    int objectType;
+    int index;
+    MapObject object;
+    UndoNode* next;
+
+    UndoNode(int action, int objectType, int index, const MapObject& object, UndoNode* next = nullptr)
+        : action(action), objectType(objectType), index(index), object(object), next(next) {}
+};
+
+struct UndoStack
+{
+    UndoNode* top;
+    int count;
+
+    UndoStack() : top(nullptr), count(0) {}
+    ~UndoStack() { Clear(); }
+
+    bool IsEmpty() const { return top == nullptr; }
+    void Push(int, int, int, const MapObject&), Pop(), Clear();
+};
 struct System
 {
+    UndoStack undoStack;
+    bool wasChanging = false;
+    void Undo();
+    bool FindObject(MapObject*, int&, int&);
+    
+    vector<MapObject>* ListOfType(int);
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
