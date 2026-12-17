@@ -14,6 +14,7 @@ class Heap;
 struct HeapNode;
 struct Bus ;
 struct PathQueue;
+struct Stack;
 
 const int DESELECT_OBJECT_KEY = KEY_ESCAPE;
 const int MOUSE_SELECTION = 0;

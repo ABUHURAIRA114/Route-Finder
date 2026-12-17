@@ -100,20 +100,43 @@ struct PathQueue
     }
 };
 
+struct Stack
+{
+    Vector2* items;
+    int topIndex;
+    int capacity;
+
+    Stack() : items(nullptr), topIndex(-1), capacity(0) {}
+    ~Stack();
+
+    bool IsEmpty() const { return topIndex < 0; }
+    void Push(Vector2&);
+    Vector2 Pop();
+    Vector2 Peek() const;
+    void Clear();
+};
+
 struct Bus
 {
     Vector2 initPos, position, dimensions, currTarget;
     PathQueue path;
-    float speed;
+    float speed, rotation;
+    Stack busStopTargets;
+    float stopTimer, stopDuration;
+    bool isStopped, approachingBusStop;
 
     Bus() : initPos({0.0f, 0.0f}), position({0.0f, 0.0f}),
-        dimensions({40.0f, 40.0f}), currTarget({0.0f, 0.0f}), speed(180.0f) {}
+        dimensions({60.0f, 30.0f}), currTarget({0.0f, 0.0f}),
+        speed(180.0f), rotation(0.0f), stopTimer(0.0f),
+        stopDuration(2.0f), isStopped(false), approachingBusStop(false) {}
 
     Bus(Vector2 startPosition, Vector2 dim, float sp)
         : position(startPosition), initPos(startPosition),
-          dimensions(dim), currTarget(startPosition), speed(sp) {}
+          dimensions(dim), currTarget(startPosition), speed(sp), rotation(0.0f),
+          stopTimer(0.0f), stopDuration(2.0f), isStopped(false),
+          approachingBusStop(false) {}
 
-    void Start(), Update(float), Draw();
+    void Start(), Update(float), Draw(), NextTarget();
 };
 
 struct System

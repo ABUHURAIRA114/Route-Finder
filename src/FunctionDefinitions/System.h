@@ -5,9 +5,9 @@ void System::Start()
 {
     saveSystem.LoadScene(*this);
     bus = Bus(
-        {school.x + (school.width - 40.0f) / 2.0f,
-         school.y + (school.height - 40.0f) / 2.0f},
-        {40.0f, 40.0f}, 30.0f);
+        {school.x + (school.width - 60.0f) / 2.0f,
+         school.y + (school.height - 30.0f) / 2.0f},
+        {60.0f, 30.0f}, 30.0f);
     sendingBus = false;
     routesFound = false;
 
@@ -520,6 +520,64 @@ void System::ButtonHandle()
         bus.position = bus.initPos;
         bus.currTarget = bus.position;
         for (Vector2 point : followedPath) bus.path.Enqueue(point);
+
+        bus.busStopTargets.Clear();
+        vector<Vector2> stopTargets;
+        for (MapObject& stop : busStops)
+        {
+            Vector2 stopCenter = {
+                stop.x + stop.width / 2.0f,
+                stop.y + stop.height / 2.0f
+            };
+            GridNode* closestNode = grid->ClosestWalkableGridNode(stopCenter);
+            if (closestNode == nullptr) continue;
+
+            bool alreadyAdded = false;
+            for (Vector2& target : stopTargets)
+            {
+                if (fabs(target.x - closestNode->worldPosition.x) <= 1.0f &&
+                    fabs(target.y - closestNode->worldPosition.y) <= 1.0f)
+                {
+                    alreadyAdded = true;
+                    break;
+                }
+            }
+            if (!alreadyAdded)
+                stopTargets.push_back(closestNode->worldPosition);
+        }
+
+        vector<pair<int, Vector2>> routeOrderedTargets;
+        for (Vector2& target : stopTargets)
+        {
+            int closestRouteIndex = 0;
+            float closestDistanceSquared = 1e9f;
+            for (int i = 0; i < (int)followedPath.size(); i++)
+            {
+                float dx = target.x - followedPath[i].x;
+                float dy = target.y - followedPath[i].y;
+                float distanceSquared = dx * dx + dy * dy;
+                if (distanceSquared < closestDistanceSquared)
+                {
+                    closestDistanceSquared = distanceSquared;
+                    closestRouteIndex = i;
+                }
+            }
+            routeOrderedTargets.push_back({closestRouteIndex, target});
+        }
+
+        sort(routeOrderedTargets.begin(), routeOrderedTargets.end(),
+             [](const pair<int, Vector2>& first, const pair<int, Vector2>& second)
+             {
+                 return first.first < second.first;
+             });
+
+        bus.busStopTargets.Clear();
+        for (int i = (int)routeOrderedTargets.size() - 1; i >= 0; i--)
+        {
+            Vector2 target = routeOrderedTargets[i].second;
+            bus.busStopTargets.Push(target);
+        }
+
         bus.Start();
         sendingBus = true;
     }

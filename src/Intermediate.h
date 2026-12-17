@@ -10,4 +10,5 @@
 #include "FunctionDefinitions/PathFinding.h"
 #include "FunctionDefinitions/UndoStack.h"
 #include "FunctionDefinitions/PathQueue.h"
+#include "FunctionDefinitions/Stack.h"
 #include "FunctionDefinitions/Bus.h"
