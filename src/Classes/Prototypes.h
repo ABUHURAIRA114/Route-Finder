@@ -12,6 +12,8 @@ struct PathList;
 struct PathNode;
 class Heap;
 struct HeapNode;
+struct Bus ;
+struct PathQueue;
 
 const int DESELECT_OBJECT_KEY = KEY_ESCAPE;
 const int MOUSE_SELECTION = 0;

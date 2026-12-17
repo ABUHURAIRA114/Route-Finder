@@ -1,6 +1,7 @@
 #pragma once
 
 #include "raylib.h"
+#include "raymath.h"
 #include "Prototypes.h"
 #include <vector>
 #include <string>
@@ -82,6 +83,39 @@ struct UndoStack
     void Push(int, int, int, const MapObject&), Pop(), Clear();
 };
 
+struct PathQueue
+{
+    Vector2* path;
+    int front, rear, totalSize;
+
+    PathQueue() : path(nullptr), front(-1), rear(-1), totalSize(0) {}
+
+    void Enqueue(Vector2&);
+    Vector2 Dequeue();
+    bool IsEmpty() const { return front == -1; }
+    void Clear();
+    bool IsFull() const
+    {
+        return totalSize > 0 && (rear + 1) % totalSize == front;
+    }
+};
+
+struct Bus
+{
+    Vector2 initPos, position, dimensions, currTarget;
+    PathQueue path;
+    float speed;
+
+    Bus() : initPos({0.0f, 0.0f}), position({0.0f, 0.0f}),
+        dimensions({40.0f, 40.0f}), currTarget({0.0f, 0.0f}), speed(180.0f) {}
+
+    Bus(Vector2 startPosition, Vector2 dim, float sp)
+        : position(startPosition), initPos(startPosition),
+          dimensions(dim), currTarget(startPosition), speed(sp) {}
+
+    void Start(), Update(float), Draw();
+};
+
 struct System
 {
     UndoStack undoStack;
@@ -102,6 +136,9 @@ struct System
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
+    Bus bus;
+    bool sendingBus = false;
+    bool routesFound = false;
     vector<Button> buttons;
     SaveSystem saveSystem;
     MapObject* selected = nullptr;

@@ -4,6 +4,12 @@
 void System::Start()
 {
     saveSystem.LoadScene(*this);
+    bus = Bus(
+        {school.x + (school.width - 40.0f) / 2.0f,
+         school.y + (school.height - 40.0f) / 2.0f},
+        {40.0f, 40.0f}, 30.0f);
+    sendingBus = false;
+    routesFound = false;
 
     Color darkYellow = {204, 204, 0, 255};
     buttons.emplace_back("Road", 20, 16, 100, 36, GRAY);
@@ -12,6 +18,7 @@ void System::Start()
     buttons.emplace_back("Find Routes", 360, 16, 125, 36, GREEN);
     buttons.emplace_back("Quit", GetScreenWidth() - 120, 16, 100, 36, RED);
     buttons.emplace_back("Assign Houses", 495, 16, 150, 36, DARKPURPLE);
+    buttons.emplace_back("Send Bus", 660, 16, 110, 36, YELLOW);
 
     grid = new Grid(10.0f, { (float)GetScreenWidth(), (float)GetScreenHeight() }, *this);
 }
@@ -26,7 +33,11 @@ void System::ClearDistanceMatrix()
 {
     pathList.Clear();
     followedPath.clear();
-
+    bus.path.Clear();
+    bus.position = bus.initPos;
+    bus.currTarget = bus.position;
+    sendingBus = false;
+    routesFound = false;
     if (distanceMatrix == nullptr)
     {
         distanceMatrixSize = 0;
@@ -134,6 +145,14 @@ void System::Update()
     if (IsKeyPressed(KEY_DELETE)) DeleteSelected();
 
     MoveObject();
+    if (sendingBus)
+    {
+        bus.Update(GetFrameTime());
+        if (bus.path.IsEmpty() &&
+            fabs(bus.position.x - bus.currTarget.x) <= 1.0f &&
+            fabs(bus.position.y - bus.currTarget.y) <= 1.0f)
+            sendingBus = false;
+    }
 }
 
 void System::MoveObject()
@@ -185,6 +204,7 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
     for (auto& stop : busStops) DrawRectangle(stop.x, stop.y, stop.width, stop.height, stop.color);
 
     DrawRectangle(school.x, school.y, school.width, school.height, school.color);
+    bus.Draw();
 
     for (Vector2 point : followedPath) DrawCircleV(point, 4.0f, RED);
 
@@ -207,7 +227,11 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
 
     Color uiBackground = {80, 80, 80, 255};
     DrawRectangle(0, 0, GetScreenWidth(), 60, uiBackground);
-    for (auto& button : buttons) button.Draw();
+    for (size_t i = 0; i < buttons.size(); ++i)
+    {
+        if (i != 6 || routesFound)
+            buttons[i].Draw();
+    }
 
     int panelX = 12;
     int panelY = 66;
@@ -308,8 +332,8 @@ void System::FindRoutes()
     }
 
     FollowPath();
+    routesFound = !followedPath.empty();
 }
-
 void System::FollowPath()
 {
     pathList.Clear();
@@ -383,6 +407,7 @@ void System::FollowPath()
         MapObject* next = pathNode->mapObject;
         if (current == nullptr || next == nullptr)
         {
+            pathList.Clear();
             followedPath.clear();
             return;
         }
@@ -407,8 +432,14 @@ void System::FollowPath()
         GridNode* endNode = grid->GridNodeFromWorldPosition(end);
         if (!endNode->isWalkable)
             endNode = grid->ClosestWalkableGridNode(end);
+
+        // parents go from end back to start, so collect and then reverse
+        vector<Vector2> segment;
         for (GridNode* node = endNode; node != nullptr; node = node->parent)
-            followedPath.push_back(node->worldPosition);
+            segment.push_back(node->worldPosition);
+
+        reverse(segment.begin(), segment.end());
+        followedPath.insert(followedPath.end(), segment.begin(), segment.end());
 
         current = next;
         pathNode = pathNode->next;
@@ -465,6 +496,15 @@ void System::ButtonHandle()
     else if (buttons.size() > 2 && buttons[2].IsHovered()) AddStop(); 
     else if (buttons.size() > 3 && buttons[3].IsHovered()) FindRoutes();
     else if (buttons.size() > 5 && buttons[5].IsHovered()) AssignHouses();
+    else if (routesFound && buttons.size() > 6 && buttons[6].IsHovered())
+    {
+        bus.path.Clear();
+        bus.position = bus.initPos;
+        bus.currTarget = bus.position;
+        for (Vector2 point : followedPath) bus.path.Enqueue(point);
+        bus.Start();
+        sendingBus = true;
+    }
 }
 
 

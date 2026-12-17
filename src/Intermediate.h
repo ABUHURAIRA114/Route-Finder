@@ -9,3 +9,5 @@
 #include "FunctionDefinitions/Heap.h"
 #include "FunctionDefinitions/PathFinding.h"
 #include "FunctionDefinitions/UndoStack.h"
+#include "FunctionDefinitions/PathQueue.h"
+#include "FunctionDefinitions/Bus.h"
