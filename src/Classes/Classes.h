@@ -1,4 +1,5 @@
 #pragma once
+
 #include "raylib.h"
 #include "Prototypes.h"
 #include <vector>
@@ -75,11 +76,12 @@ struct UndoStack
     int count;
 
     UndoStack() : top(nullptr), count(0) {}
-    ~UndoStack() { Clear(); }
-
+    ~UndoStack();
+    
     bool IsEmpty() const { return top == nullptr; }
     void Push(int, int, int, const MapObject&), Pop(), Clear();
 };
+
 struct System
 {
     UndoStack undoStack;
