@@ -54,38 +54,34 @@ void System::ClearDistanceMatrix()
 
 void System::AddRoad()
 {
-    if (selected->x != oldX || selected->y != oldY ||
-        selected->width != oldWidth || selected->height != oldHeight)
-        ClearHouseAssignments();
+    ClearHouseAssignments();
 
     int count = roads.size();
     roads.emplace_back("Road " + to_string(count + 1),
                        550.0f + (count % 4) * 240.0f,
                        120.0f + (count / 4) * 100.0f,
                        200.0f, 50.0f, GRAY);
+    undoStack.Push(UNDO_ADD, OBJ_ROAD, (int)roads.size() - 1, roads.back());
     selected = &roads.back();
     ClearDistanceMatrix();
 }
 
 void System::AddHouse()
 {
-    if (selected->x != oldX || selected->y != oldY ||
-        selected->width != oldWidth || selected->height != oldHeight)
-        ClearHouseAssignments();
+    ClearHouseAssignments();
 
     int count = houses.size();
     houses.emplace_back("House " + to_string(count + 1),
                         550.0f + (count % 6) * 150.0f,
                         200.0f + (count / 6) * 120.0f,
                         90.0f, 90.0f, ORANGE);
+    undoStack.Push(UNDO_ADD, OBJ_HOUSE, (int)houses.size() - 1, houses.back());
     selected = &houses.back();
 }
 
 void System::AddStop()
 {
-    if (selected->x != oldX || selected->y != oldY ||
-        selected->width != oldWidth || selected->height != oldHeight)
-        ClearHouseAssignments();
+    ClearHouseAssignments();
 
     int count = busStops.size();
     Color darkYellow = {204, 204, 0, 255};
@@ -93,6 +89,7 @@ void System::AddStop()
                           550.0f + (count % 6) * 150.0f,
                           200.0f + (count / 6) * 150.0f,
                           70.0f, 120.0f, darkYellow);
+    undoStack.Push(UNDO_ADD, OBJ_STOP, (int)busStops.size() - 1, busStops.back());
     selected = &busStops.back();
     ClearDistanceMatrix();
 }
@@ -100,9 +97,7 @@ void System::AddStop()
 void System::DeleteSelected()
 {
     if (!selected) return;
-    if (selected->x != oldX || selected->y != oldY ||
-        selected->width != oldWidth || selected->height != oldHeight)
-        ClearHouseAssignments();
+    ClearHouseAssignments();
 
     string selectedName = selected->name;
     vector<MapObject>* objects = nullptr;
@@ -112,6 +107,11 @@ void System::DeleteSelected()
     else if (selectedName.rfind("Bus Stop ", 0) == 0) objects = &busStops;
 
     if (!objects) return;
+
+        int type, index;
+    if (FindObject(selected, type, index))
+        undoStack.Push(UNDO_DELETE, type, index, *selected);
+
     if (objects == &roads || objects == &busStops)
         ClearDistanceMatrix();
 
@@ -138,6 +138,8 @@ void System::Update()
 
     if (controlDown && IsKeyPressed(KEY_X))
         saveSystem.SaveScene(*this);
+    if (controlDown && IsKeyPressed(UNDO_KEY))
+        Undo();
 
     ButtonHandle();
     SelectionHandle();
@@ -157,11 +159,16 @@ void System::Update()
 
 void System::MoveObject()
 {
-    if (!selected) return; 
+       if (!selected)
+    {
+        wasChanging = false;
+        return;
+    }
     oldX = selected->x;
     oldY = selected->y;
     oldWidth = selected->width;
     oldHeight = selected->height;
+    MapObject before = *selected;
 
     float movement = 200.0f * GetFrameTime();
     float scaling = 100.0f * GetFrameTime();
@@ -190,9 +197,20 @@ void System::MoveObject()
         (selected->x != oldX || selected->y != oldY ||
          selected->width != oldWidth || selected->height != oldHeight))
         ClearDistanceMatrix();
+        
     if (selected->x != oldX || selected->y != oldY ||
         selected->width != oldWidth || selected->height != oldHeight)
         ClearHouseAssignments();
+        bool changed = selected->x != oldX || selected->y != oldY ||
+        selected->width != oldWidth || selected->height != oldHeight;
+
+    if (changed && !wasChanging)
+    {
+        int type, index;
+        if (FindObject(selected, type, index))
+            undoStack.Push(UNDO_CHANGE, type, index, before);
+    }
+    wasChanging = changed;
 }
 
 void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int height, Color color);  

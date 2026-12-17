@@ -13,8 +13,8 @@ void Bus::Start()
 
 void Bus::Update (float dT)
 {
-    if (InProximity(position.x, currTarget.x, .1f) &&
-        InProximity(position.y, currTarget.y, .1f))
+    if (InProximity(position.x, currTarget.x, .01f) &&
+        InProximity(position.y, currTarget.y, .01f))
     { 
         currTarget = path.Dequeue(); 
     }
