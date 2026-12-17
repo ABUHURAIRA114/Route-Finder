@@ -16,9 +16,8 @@ struct BoxObject
 
     BoxObject(string, float, float, float, float, Color);
 
-    virtual void Draw();
-    virtual bool IsHovered();
-    virtual bool IsClicked();
+    void Draw(); 
+    bool IsHovered(), IsClicked();
 };
 
 struct Button : BoxObject
@@ -26,6 +25,7 @@ struct Button : BoxObject
     string text;
 
     Button(const string&, float, float, float, float, Color);
+    void Draw();  
 };
 
 struct MapObject : BoxObject

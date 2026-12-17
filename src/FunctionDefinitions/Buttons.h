@@ -7,19 +7,7 @@ Button::Button(const std::string& text, float x, float y, float width, float hei
 {
 }
 
-bool Button::IsClicked() const
-{
-    return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsHovered();
-}
-
-bool Button::IsHovered() const
-{
-    Vector2 mouse = GetMousePosition();
-    return mouse.x >= x && mouse.x <= x + width &&
-           mouse.y >= y && mouse.y <= y + height;
-}
-
-void Button::Draw() const
+void Button::Draw()
 {
     DrawRectangle((int)x, (int)y, (int)width, (int)height, color);
 
