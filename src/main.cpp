@@ -3,8 +3,8 @@
 System sys;
 
 int main()
-{ 
-    const Color darkGreen = {20, 160, 133, 255};
+{
+    Color darkGreen = {20, 160, 133, 255};
 
     int screenWidth = 1600;
     int screenHeight = 900;
@@ -20,8 +20,7 @@ int main()
         BeginDrawing();
         ClearBackground(darkGreen);
         sys.Draw();
-        const char* selectedName = sys.selected ? sys.selected->name.c_str() : "NA";
-        DrawText(selectedName, 10, 10, 20, RAYWHITE);
+        DrawText(sys.selected ? sys.selected->name.c_str() : "NA", 10, 10, 20, RAYWHITE);
         EndDrawing();
     }
 

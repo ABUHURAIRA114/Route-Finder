@@ -14,6 +14,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 
     GridNode* startNode = grid->GridNodeFromWorldPosition(start);
     GridNode* endNode = grid->GridNodeFromWorldPosition(end);
+    
     if (!startNode->isWalkable) startNode = grid->ClosestWalkableGridNode(start);
     if (!endNode->isWalkable) endNode = grid->ClosestWalkableGridNode(end);
 
@@ -24,7 +25,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
         for (int y = 0; y < grid->gridsizeY; y++)
         {
             GridNode* node = &grid->grid[x][y];
-            node->gCost = numeric_limits<int>::max();
+            node->gCost = 1e9;
             node->hCost = 0;
             node->parent = nullptr;
         }
@@ -42,18 +43,14 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
         GridNode* current = open.RemoveFirst();
         closed.insert(current);
 
-        if (current == endNode)
-        {
-            return endNode->gCost;
-        }
+        if (current == endNode) return endNode->gCost; 
 
         for (GridNode* neighbour : grid->GridNodeNeighbors(current))
         {
-            if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
-                continue;
+            if (!neighbour->isWalkable || closed.find(neighbour) != closed.end()) continue;
 
-            const int dx = abs(neighbour->x - current->x);
-            const int dy = abs(neighbour->y - current->y);
+            int dx = abs(neighbour->x - current->x);
+            int dy = abs(neighbour->y - current->y);
 
             if (dx == 1 && dy == 1 &&
                 (!grid->grid[current->x + (neighbour->x - current->x)][current->y].isWalkable ||
@@ -68,10 +65,8 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
                 neighbour->hCost = GetDist(neighbour, endNode);
                 neighbour->parent = current;
 
-                if (open.Contains(neighbour))
-                    open.UpdateItem(neighbour);
-                else
-                    open.Add(neighbour);
+                if (open.Contains(neighbour)) open.UpdateItem(neighbour);
+                else open.Add(neighbour);
             }
         }
 

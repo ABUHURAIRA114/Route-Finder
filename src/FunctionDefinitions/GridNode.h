@@ -15,7 +15,7 @@ GridNode::GridNode(bool val , int x , int y , Vector2 worldPosition)
 
 void GridNode::Draw(float nodeRadius)
 {
-    const GridNode* current = this;
+    GridNode* current = this;
     while (current != nullptr)
     {
         DrawCircleV(current->worldPosition, nodeRadius, current->color);

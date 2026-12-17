@@ -1,28 +1,12 @@
 #pragma once
+
 #include "raylib.h"
 #include "Prototypes.h"
 #include <vector>
 #include <string>
 #include <cmath>
-#include <unordered_set>
-#include <limits>
-#include <utility>
+#include <unordered_set> 
 using namespace std;
-
-struct Button
-{
-    string text;
-    float x, y, width, height;
-    float paddingX, paddingY;
-    Color backgroundColor;
-    Color frontColor;
-
-    Button(const string&, float, float, float, float, float, float, Color, Color);
-
-    bool IsClicked() const;
-    bool IsHovered() const;
-    void Draw() const;
-};
 
 struct BoxObject
 {
@@ -33,15 +17,21 @@ struct BoxObject
 
     BoxObject(string, float, float, float, float, Color);
 
-    void Draw();
-    bool IsHovered();
-    bool IsClicked();
+    void Draw(); 
+    bool IsHovered(), IsClicked();
+};
+
+struct Button : BoxObject
+{
+    string text;
+
+    Button(const string&, float, float, float, float, Color);
+    void Draw();  
 };
 
 struct MapObject : BoxObject
 {
-    MapObject(string, float, float, float, float, Color);
-    void Update();
+    MapObject(string, float, float, float, float, Color); 
 };
  
 struct SaveSystem
@@ -65,17 +55,50 @@ struct PathNode
     MapObject* mapObject;
     PathNode* next;
 
-    PathNode(MapObject* mapObject, PathNode* next = nullptr)
-        : mapObject(mapObject), next(next) {}
+    PathNode(MapObject* mapObject, PathNode* next = nullptr) : mapObject(mapObject), next(next) {}
+};
+
+struct UndoNode
+{
+    int action;
+    int objectType;
+    int index;
+    MapObject object;
+    UndoNode* next;
+
+    UndoNode(int action, int objectType, int index, const MapObject& object, UndoNode* next = nullptr)
+        : action(action), objectType(objectType), index(index), object(object), next(next) {}
+};
+
+struct UndoStack
+{
+    UndoNode* top;
+    int count;
+
+    UndoStack() : top(nullptr), count(0) {}
+    ~UndoStack();
+    
+    bool IsEmpty() const { return top == nullptr; }
+    void Push(int, int, int, const MapObject&), Pop(), Clear();
 };
 
 struct System
 {
+    UndoStack undoStack;
+    bool wasChanging = false;
+    void Undo();
+    bool FindObject(MapObject*, int&, int&);
+    
+    vector<MapObject>* ListOfType(int);
     vector<MapObject> roads;
     vector<MapObject> houses;
     vector<MapObject> busStops;
     PathList pathList;
     vector<Vector2> followedPath;
+    vector<pair<string, int>> busStopHouseCounts;
+
+    vector<vector<Vector2>> housePaths;
+    vector<int> houseStopIndex;
     int** distanceMatrix = nullptr;
     int distanceMatrixSize = 0;
     MapObject school{"School", 750.0f, 150.0f, 120.0f, 100.0f, BLUE};
@@ -83,11 +106,15 @@ struct System
     SaveSystem saveSystem;
     MapObject* selected = nullptr;
     Grid* grid = nullptr;
+    float oldX, oldY, oldWidth, oldHeight;
     bool showUI = true;
+    bool showGraph = true;
     ~System();
     void Start(), Update(), Draw(), MoveObject(), FindRoutes(), FollowPath(), ClearDistanceMatrix();
     void AddRoad(), AddHouse(), AddStop(), DeleteSelected(), SelectionHandle(), ButtonHandle();
-};
+    void AssignHouses(), ClearHouseAssignments();
+    void QuickSortBusStopHouseCounts(int, int);
+};  
 
 struct Grid
 {
