@@ -230,12 +230,15 @@ void System::Draw()    //void DrawRectangle(int posX, int posY, int width, int h
     {
         for (int i = 0; i < (int)houseStopIndex.size() && i < (int)houses.size(); i++)
         {
-            if (houseStopIndex[i] < 0 || houseStopIndex[i] >= (int)busStops.size()) continue;
+            if (houseStopIndex[i] < -1 || houseStopIndex[i] >= (int)busStops.size()) continue;
 
             MapObject& house = houses[i];
-            MapObject& stop = busStops[houseStopIndex[i]];
+            MapObject& destination = houseStopIndex[i] == -1
+                ? school
+                : busStops[houseStopIndex[i]];
+
             DrawLineEx(
-                {stop.x + stop.width / 2.0f, stop.y + stop.height / 2.0f},
+                {destination.x + destination.width / 2.0f, destination.y + destination.height / 2.0f},
                 {house.x + house.width / 2.0f, house.y + house.height / 2.0f},
                 4.0f, DARKPURPLE);
         }
@@ -594,7 +597,6 @@ void System::ClearHouseAssignments()
 void System::AssignHouses()
 {
     ClearHouseAssignments();
-    if (busStops.empty()) return;
 
     for (MapObject& stop : busStops)
         busStopHouseCounts.emplace_back(stop.name, 0);
@@ -614,7 +616,7 @@ void System::AssignHouses()
         };
 
         int bestDistance = -1;
-        int bestStop = -1;
+        int bestStop = -2;
         vector<Vector2> bestPath;
 
         for (int j = 0; j < (int)busStops.size(); j++)
@@ -628,7 +630,7 @@ void System::AssignHouses()
             int distance = pathFinding.FindPath(houseCenter, stopCenter);
             if (distance < 0) continue;
 
-            if (bestStop == -1 || distance < bestDistance)
+            if (bestStop == -2 || distance < bestDistance)
             {
                 bestDistance = distance;
                 bestStop = j;
@@ -641,6 +643,23 @@ void System::AssignHouses()
                 for (GridNode* node = endNode; node != nullptr; node = node->parent)
                     bestPath.push_back(node->worldPosition);
             }
+        }
+
+        Vector2 schoolCenter = {
+            school.x + school.width / 2.0f,
+            school.y + school.height / 2.0f
+        };
+        PathFinding schoolPathFinding(grid);
+        int schoolDistance = schoolPathFinding.FindPath(houseCenter, schoolCenter);
+        if (schoolDistance >= 0 && (bestStop == -2 || schoolDistance < bestDistance))
+        {
+            bestStop = -1;
+            bestPath.clear();
+            GridNode* schoolNode = grid->GridNodeFromWorldPosition(schoolCenter);
+            if (!schoolNode->isWalkable)
+                schoolNode = grid->ClosestWalkableGridNode(schoolCenter);
+            for (GridNode* node = schoolNode; node != nullptr; node = node->parent)
+                bestPath.push_back(node->worldPosition);
         }
 
         houseStopIndex.push_back(bestStop);   // -1 means no reachable stop
