@@ -14,6 +14,7 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
 
     GridNode* startNode = grid->GridNodeFromWorldPosition(start);
     GridNode* endNode = grid->GridNodeFromWorldPosition(end);
+    
     if (!startNode->isWalkable) startNode = grid->ClosestWalkableGridNode(start);
     if (!endNode->isWalkable) endNode = grid->ClosestWalkableGridNode(end);
 
@@ -42,15 +43,11 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
         GridNode* current = open.RemoveFirst();
         closed.insert(current);
 
-        if (current == endNode)
-        {
-            return endNode->gCost;
-        }
+        if (current == endNode) return endNode->gCost; 
 
         for (GridNode* neighbour : grid->GridNodeNeighbors(current))
         {
-            if (!neighbour->isWalkable || closed.find(neighbour) != closed.end())
-                continue;
+            if (!neighbour->isWalkable || closed.find(neighbour) != closed.end()) continue;
 
             int dx = abs(neighbour->x - current->x);
             int dy = abs(neighbour->y - current->y);
@@ -68,10 +65,8 @@ int PathFinding::FindPath(Vector2 start, Vector2 end)
                 neighbour->hCost = GetDist(neighbour, endNode);
                 neighbour->parent = current;
 
-                if (open.Contains(neighbour))
-                    open.UpdateItem(neighbour);
-                else
-                    open.Add(neighbour);
+                if (open.Contains(neighbour)) open.UpdateItem(neighbour);
+                else open.Add(neighbour);
             }
         }
 
